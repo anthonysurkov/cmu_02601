@@ -1,5 +1,7 @@
+import pandas as pd
+
 from .blast import get_homologs
-from .deepscan import get_dms_best
+from .dms import dms_in_silico, dms_best
 from .final_decision import select_viable_mutations
 from .iqtree import find_model
 from .msa import msa_scored
@@ -25,30 +27,74 @@ computed by ProtBERT.
 """
 
 def main():
-    all_mutants = get_dms_best() # get best theoretical candidates for
-                                # thermostability increases
+    """(0) Retrieve canonical BglB sequence."""
     wt_seq = get_bglb_wt()
-    bglb_homologs = get_homologs(wt_seq) # identify all homologs of BglB thru
-                                         # BLAST API call
 
-    asr_model = find_model(bglb_homologs) # identify best-fitting empirical ASR
-                                # model for BglB homologs, via IQ-TREE call
 
-    aligned_homologs, _ = msa_scored(bglb_homologs) # align BglB
-                                # homologs, get their per-base agreement scores
+    """(1) Perform in-silico deep mutational scanning."""
+    all_mutants: pd.DataFrame = dms_in_silico()
+    good_mutants: pd.DataFrame = dms_best(all_mutants)
+    bad_mutants = all_mutants.loc[
+        ~all_mutants.index.isin(good_mutants.index)
+    ]
+    print(f"Total mutants scanned: {len(all_mutants)}")
+    print(f"Top-percentile mutants: {len(good_mutants)}")
 
-    candidates = select_viable_mutations( # select most-viable mutations based
-        all_mutants,            # on the degree to which they affect conserved
-        conserved_positions     # bases
+
+    """(2) Identify BglB homologs via BLAST."""
+    bglb_homologs: list[str] = get_homologs(wt_seq)
+    print(f"Number of BglB homologs found: {len(bglb_homologs)}")
+
+
+    """(3) Align BglB homologs."""
+    aligned_homologs, _ = msa_scored(bglb_homologs)
+
+
+    """(4) Identify optimal amino-acid substitution model."""
+    asr_model: str = find_model(aligned_homologs)
+    print(f"ASR model chosen: {asr_model}")
+
+
+    """(5) Perform ancestral sequence reconstruction."""
+    ancestors = run_asr(aligned_homologs, asr_model)
+
+
+    """(6) Identify evolutionarily conserved residues."""
+    aligned_ancestors, residue_agreement = msa_scored(
+        [wt_seq, *ancestors]
+    )
+    conserved_positions = get_conserved_positions(
+        aligned_ancestors,
+        residue_agreement
     )
 
-    bglb_repo = BglBRepository(DATA_DIR / "bglb.csv") # load BglB dataset
-    xgboost_models, mean_val_rmse, test_rmse = evaluate_kfold( # train XGBoost
-        bglb_repo.yield_train_val_folds() # models over known single-variant
-    )                           # mutant data
 
-    candidate_tm50s = infer_tm50(xgboost_models, candidates) # infer tm50's of
-    print(candidate_tm50s)      # candidates using models
+    """(7) Exclude mutations targeting conserved residues."""
+    candidates = select_viable_mutations(
+        good_mutants,
+        conserved_positions
+    )
+    print(f"Number of viable mutations found: {len(candidates)}")
+
+
+    """(8) Visualize the mutational landscape. (optional)"""
+    # visualization.show_manifold(good_mutants, bad_mutants)
+    # Compare thermostability scores of mutations targeting
+    # conserved vs. nonconserved positions.
+
+
+    """(9) Train downstream ML models on BglB single-variant mutants."""
+    bglb_repo = BglBRepository(DATA_DIR / "bglb.csv")
+
+    xgboost_models, mean_val_rmse, test_rmse = evaluate_kfold(
+        bglb_repo.yield_train_val_folds()
+    )
+
+
+    """(10) Predict candidate TM50 values."""
+    candidate_tm50s = infer_tm50(xgboost_models, candidates)
+    print(candidate_tm50s)
+
 
 if __name__ == "__main__":
     main()

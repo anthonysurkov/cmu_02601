@@ -158,6 +158,26 @@ def build_tree(node_dict: dict[str, str],
 
     return list(tree.values())
 
+def run_asr(
+    homolog_seqs: list[str],
+    asr_model: str,
+    *,
+    flat: bool = True, # governs whether tree structure is preserved
+    fasta_path: Path = Path("homologous_bglb_sequences.fasta"),
+    output_dir: Path = Path("iqtree_output")
+) -> list[str], list[str]:
+    """
+    Runs ancestral sequence reconstruction. Returns a list of ancestors,
+    not including input homologs.
+    """
+    create_fastq(homolog_seqs)
+    run_iqtree(model_type)
+    seqs: dict[str, str] = extract_sequences()
+    output = build_tree(seqs, homolog_seqs)
+    if flat:
+        return [obj.sequence for obj in output if type(obj) == Node else None]
+    return output
+
 
 if __name__ == "__main__":
     """
@@ -174,7 +194,8 @@ if __name__ == "__main__":
     output_dir = Path(sys.argv[4])
 
     # Test placeholders for now, will get rid of later
-    homo_seq = ["MKKLAVVLAGASVAGSAFAAPVNTTQKLEQALKKAGVEVVNTD",
+    homo_seq = [
+        "MKKLAVVLAGASVAGSAFAAPVNTTQKLEQALKKAGVEVVNTD",
         "MKKLAVVLAGASVAGSAFAAPVNTTQKLEQALKKAGVEVVNTE",
         "MKKLAVVLAGASVAGSAFAAPVNTTQKLEQALKKAGVEVVSTD",
         "MKKLAVVLAGASVAGSAFAAPVNTTQKLEQALKKAGVEVVSTE",

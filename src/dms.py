@@ -22,7 +22,7 @@ def dms_in_silico() -> pd.DataFrame:
     Returns dictionary holding mutation name-TM50 value pairs.
     """
     bglb_wt: str = get_bglb_wt()
-    wt_tm50 = tmprot_predict(blgb_wt)
+    wt_tm50 = tmprot_predict(bglb_wt)
     seq_tm_dict = {"wt": tmprot_predict(blgb_wt)}
 
     for i, aa_wt in enumerate(bglb_wt):
@@ -30,7 +30,7 @@ def dms_in_silico() -> pd.DataFrame:
             mut_name = f"{aa_wt}{i+1}{aa_mut}"
             mut_seq = mutation_to_seq(mut_name)
             mut_tm50 = tmprot_predict(mut_seq)
-            seq_tm_dict{mut_name: mut_tm50}
+            seq_tm_dict[mut_name] = mut_tm50
 
     df = pd.DataFrame(seq_tm_dict.items(), columns=["seq", "score"])
     df["score"] = df["score"] - wt_tm50 # normalize to wt thermostability
@@ -47,6 +47,6 @@ def dms_best(
     """
     return df[df["score"] >= df["score"].quantile(0.99)]
 
-def get_dms_best(percentile_cutoff: float = 0.99) -> pd.DataFrame
+def get_dms_best(percentile_cutoff: float = 0.99) -> pd.DataFrame:
     df = dms_in_silico()
     return dms_best(df)
