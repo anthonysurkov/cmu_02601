@@ -77,7 +77,7 @@ def split_data_to_csv(df: pd.DataFrame) -> None:
     val_df.to_csv(f"{data_dir}/val.csv", index=False)
     test_df.to_csv(f"{data_dir}/test.csv", index=False)
 
-def predict_tm(seq: str) -> float:
+def tmprot_predict(seq: str) -> float:
     '''
     Predicts Tm given sequence. Import into other files
     '''
