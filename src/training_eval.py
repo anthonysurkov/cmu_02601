@@ -34,7 +34,7 @@ def _train_single_fold(
     Trains an XGBRegressor on one fold and computes its validation RMSE.
 
     This helper function fits a default XGBoost regressor on the training
-    split and predicts on the validation split. Then finally returns the model 
+    split and predicts on the validation split. Then finally returns the model
     and RMSE.
     """
     model = XGBRegressor(random_state=RANDOM_STATE)

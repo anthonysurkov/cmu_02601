@@ -14,7 +14,6 @@ Requires iqtree2 to be installed in environment:
     conda install -c bioconda iqtree=2
 '''
 
-
 from pathlib import Path
 import subprocess
 from node import Node
@@ -26,29 +25,24 @@ output_dir = ""
 
 
 def create_fasta(sequences: list[str]) -> None:
-
-    '''
+    """
     Takes in the list of extant protein sequences from part 3a
     Writes them into a FASTA file with arbitrary labels (protein_[num])
     Used for running IQTree in the next step
-    '''
-
+    """
     with fasta_path.open("w") as f:
         for i in range(len(sequences)):
             f.write(f">protein_{i}\n")
             f.write(f"{sequences[i]}\n")
 
-
 def run_iqtree(model: str) -> None:
-
-    '''
+    """
     Takes in the model type from the part 3a
     Output directory iqtree_output is created and iqtree output is stored in
         there
     Note: Will fail if iqtree_output directory already exists, so make sure to
           rm -r if testing multiple times
-    '''
-
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
     prefix = output_dir / "bglb_asr"
 
@@ -57,15 +51,12 @@ def run_iqtree(model: str) -> None:
     ]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
-
 def extract_sequences() -> dict[str, str]:
-
-    '''
+    """
     Extract sequences for each node of tree from the iqtree state file
     Retuns a dictionary, where the key is the node name and the value is the
         reconstructed sequence at that node
-    '''
-
+    """
     state_file = output_dir / "bglb_asr.state"
     sequences = {}
     with state_file.open("r") as f:
@@ -81,12 +72,10 @@ def extract_sequences() -> dict[str, str]:
             sequences[fields[0]] += fields[2]
     return sequences
 
-
 def build_tree(node_dict: dict[str, str],
     protein_seqs: list[str]
 ) -> list[Node | str]:
-
-    '''
+    """
     Takes in the node dictionary made by extract_sequences
     Also takes in the extant sequences given as input to ASR
     Returns a mix of Node and strings, representing ancestral nodes made by
@@ -114,8 +103,7 @@ def build_tree(node_dict: dict[str, str],
          must correspond to another protein/Node that is in the current sibling
          group. An item is appended to the tree dictionary and added to the
          current sibling group in the stack.
-    '''
-
+    """
     tree_file = output_dir / "bglb_asr.treefile"
     with tree_file.open("r") as f:
         newick = next(f)
@@ -172,16 +160,14 @@ def build_tree(node_dict: dict[str, str],
 
 
 if __name__ == "__main__":
-
-    '''
+    """
     Expects four arguments through command line:
         sys.argv[1] = list of sequences (could be a file, will work on file
                       parsing once (2) is implemented)
         sys.argv[2] = model type, string
         sys.argv[3] = filename of generated FASTA with homologous sequences
         sys.argv[4] = directory of generated iqtree output
-    '''
-
+    """
     homo_seq = sys.argv[1] # or pass it into a file parsing function
     model_type = sys.argv[2]
     fasta_path = Path(sys.argv[3])

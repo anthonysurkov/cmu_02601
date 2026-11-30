@@ -1,5 +1,4 @@
-"""Author: Anthony Surkov
-Nov 25 2026
+"""
 Coordinates in-silico deep mutational scanning.
 """
 
@@ -8,7 +7,7 @@ from functools import lru_cache
 
 import pandas as pd
 
-from .tmprot import tmprot_predict
+from .tmprot_handle import tmprot_predict
 from .utils import mutation_to_seq, get_bglb_wt
 from .paths import REF_DIR
 

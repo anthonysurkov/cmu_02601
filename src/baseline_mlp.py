@@ -25,15 +25,25 @@ from src.tmprot.metrics import get_metrics
 
 
 class BaselineMLPStrategy:
-    """Strategy 1: Extract ESM2 → Train MLP on Meltome → Evaluate on test sets."""
-
-    def __init__(self, data_dir: str, output_dir: str, random_state: int = 42):
+    """
+    Strategy 1: Extract ESM2
+        → Train MLP on Meltome
+        → Evaluate on test sets.
+    """
+    def __init__(
+        self,
+        data_dir: str,
+        output_dir: str,
+        random_state: int = 42
+    ):
         #self.config = config
         #run_name = config.run_name if config.run_name else "baseline_mlp"
         self.project_root = Path(__file__).resolve().parent.parent
         self.data_dir = self.project_root / data_dir
         self.output_dir = self.project_root / output_dir
-        #self.img_dir = os.path.join(config.base_output_dir, "/images", run_name)
+        #self.img_dir = os.path.join(
+        #    config.base_output_dir, "/images", run_name
+        #)
         self.metrics: dict = {}
         self.random_state = random_state
         #self._pooled_pred: list = []
@@ -41,13 +51,30 @@ class BaselineMLPStrategy:
         os.makedirs(self.output_dir, exist_ok=True)
         #os.makedirs(self.img_dir, exist_ok=True)
 
-    def extract_embeddings(self, input_csv: str, output_path: str, split: str = None) -> bool:
+    def extract_embeddings(
+        self,
+        input_csv: str,
+        output_path: str,
+        split: str = None
+    ) -> bool:
         """Extract ESM2 embeddings using extract_esm2_embeddings.py"""
-        script_path = Path(__file__).parent.parent / "src/tmprot" / "extract_esm2_embeddings.py" ##
+        script_path = (
+            Path(__file__).parent.parent /
+            "src/tmprot" /
+            "extract_esm2_embeddings.py"
+        )
         project_root = Path(__file__).parent.parent.parent
 
-        input_csv_abs = str(project_root / input_csv) if not os.path.isabs(input_csv) else input_csv
-        output_path_abs = str(project_root / output_path) if not os.path.isabs(output_path) else output_path
+        input_csv_abs = (
+            str(project_root / input_csv)
+            if not os.path.isabs(input_csv)
+            else input_csv
+        )
+        output_path_abs = (
+            str(project_root / output_path)
+            if not os.path.isabs(output_path)
+            else output_path
+        )
         output_dir_abs = os.path.dirname(output_path_abs)
 
         cmd = [
@@ -62,20 +89,28 @@ class BaselineMLPStrategy:
 
         split_suffix = f"_{split}" if split else ""
         output_file = f"dataset_esm2{split_suffix}.csv"
-        print(f"[Baseline MLP] Extracting ESM2 embeddings from {input_csv} (split={split})...")
+        print(
+            f"[Baseline MLP] Extracting ESM2 embeddings from {input_csv} "
+            "(split={split})..."
+        )
         print(f"[Baseline MLP] Output: {output_path} → {output_file}")
-        
+
         env = os.environ.copy()
         env["PYTHONPATH"] = str(project_root)
-        
+
         try:
             subprocess.run(cmd, check=True, cwd=str(project_root), env=env)
             if os.path.exists(output_path_abs):
-                print(f"[Baseline MLP] ✓ Embeddings saved to {output_path_abs}")
+                print(
+                    f"[Baseline MLP] ✓ Embeddings saved to {output_path_abs}"
+                )
                 return True
             else:
-                print(f"[Baseline MLP] ✗ Embeddings not found at {output_path_abs}")
+                print(
+                    f"[Baseline MLP] ✗ Embeddings not found @ {output_path_abs}"
+                )
                 return False
+
         except subprocess.CalledProcessError as e:
             print(f"[Baseline MLP] ✗ Embedding extraction failed: {e}")
             return False
@@ -116,9 +151,16 @@ class BaselineMLPStrategy:
         train_metrics = get_metrics(mlp.predict(X_train), y_train)
         test_metrics = get_metrics(mlp.predict(X_test), y_test)
 
-        print(f"[Baseline MLP] Train RMSE: {train_metrics[0]:.3f}, MAE: {train_metrics[1]:.3f}, R²: {train_metrics[2]:.3f}, PCC: {train_metrics[3]:.3f}, SCC: {train_metrics[4]:.3f}")
-        print(f"[Baseline MLP] Test  RMSE: {test_metrics[0]:.3f}, MAE: {test_metrics[1]:.3f}, R²: {test_metrics[2]:.3f}, PCC: {test_metrics[3]:.3f}, SCC: {test_metrics[4]:.3f}")
-
+        print(
+            f"[Baseline MLP] Train RMSE: {train_metrics[0]:.3f}, "
+            f"MAE: {train_metrics[1]:.3f}, R²: {train_metrics[2]:.3f}, "
+            f"PCC: {train_metrics[3]:.3f}, SCC: {train_metrics[4]:.3f}"
+        )
+        print(
+            f"[Baseline MLP] Test RMSE: {test_metrics[0]:.3f}, "
+            f"MAE: {test_metrics[1]:.3f}, R²: {test_metrics[2]:.3f}, "
+            f"PCC: {test_metrics[3]:.3f}, SCC: {test_metrics[4]:.3f}"
+        )
         '''
         save_metrics_to_json(
             dict(zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], train_metrics)),
@@ -133,45 +175,82 @@ class BaselineMLPStrategy:
 
         return mlp
 
-    def evaluate(self, model: MLPRegressor, name: str, df_eval: pd.DataFrame) -> None:
+    def evaluate(
+        self,
+        model: MLPRegressor,
+        name: str,
+        df_eval: pd.DataFrame
+    ) -> None:
         """Evaluate model on a named dataset."""
-        X_eval = df_eval.drop(columns=[c for c in ('ProteinID', 'Tm', 'Length') if c in df_eval.columns])
+        X_eval = df_eval.drop(
+            columns=[
+                c for c in ('ProteinID', 'Tm', 'Length')
+                if c in df_eval.columns
+            ]
+        )
         y_eval = df_eval['Tm']
         protein_ids = df_eval['ProteinID']
         length = df_eval['Length'] if 'Length' in df_eval.columns else None
 
         y_pred = model.predict(X_eval)
         metrics = get_metrics(y_pred, y_eval)
-        self.metrics[name] = dict(zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], metrics))
-        #print(f"[Baseline MLP] Validation RMSE: {metrics[0]:.3f}, MAE: {metrics[1]:.3f}, R²: {metrics[2]:.3f}, PCC: {metrics[3]:.3f}, SCC: {metrics[4]:.3f}")
-
+        self.metrics[name] = dict(
+            zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], metrics)
+        )
+        """
+        print(
+            f"[Baseline MLP] Validation RMSE: {metrics[0]:.3f}, "
+            f"MAE: {metrics[1]:.3f}, R²: {metrics[2]:.3f}, "
+            f"PCC: {metrics[3]:.3f}, SCC: {metrics[4]:.3f}"
+        )
+        """
 
         #self._pooled_pred.extend(y_pred.tolist())
         #self._pooled_true.extend(y_eval.tolist())
 
-        '''
-        write_results(y_pred, y_eval, protein_ids, os.path.join(self.output_dir, f"{name.lower()}.csv"),
-                      length=length, seed=self.config.random_state)
+        """
+        write_results(
+            y_pred,
+            y_eval,
+            protein_ids,
+            os.path.join(
+                self.output_dir,
+                f"{name.lower()}.csv"
+            ),
+            length=length,
+            seed=self.config.random_state
+        )
         save_metrics_to_json(
             dict(zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], metrics)),
             os.path.join(self.output_dir, f"{name.lower()}.json")
         )
-        '''
+        """
 
-    def save_split_predictions(self, model: MLPRegressor, name: str, raw_csv: str, esm2_csv: str) -> None:
-        """Write per-protein predictions for a Meltome split (no metrics, no pooling).
+    def save_split_predictions(
+        self,
+        model: MLPRegressor,
+        name: str,
+        raw_csv: str,
+        esm2_csv: str
+    ) -> None:
+        """Write per-protein predictions for a Meltome split
+        (no metrics, no pooling).
 
         Calibration needs val predictions and the paired comparison needs test
         predictions on identical proteins; neither was saved before.
         """
         labels = pd.read_csv(raw_csv)[["ProteinID", "Tm", "Length"]]
-        df = pd.merge(labels, self.load_embeddings_df(esm2_csv).dropna(), on="ProteinID")
+        df = pd.merge(
+            labels,
+            self.load_embeddings_df(esm2_csv).dropna(),
+            on="ProteinID"
+        )
         X = df.drop(columns=["ProteinID", "Tm", "Length"])
-        '''
+        """
         write_results(model.predict(X), df["Tm"], df["ProteinID"],
                       os.path.join(self.output_dir, f"{name}.csv"),
                       length=df["Length"], seed=self.random_state)
-        '''
+        """
 
     def _log_to_mlflow(
         self,
@@ -201,8 +280,16 @@ class BaselineMLPStrategy:
                 "n_test": len(meltome_test_df),
             })
 
-            train_dataset = mlflow.data.from_pandas(meltome_train_df, name="meltome_train", targets="Tm")
-            test_dataset = mlflow.data.from_pandas(meltome_test_df, name="meltome_test", targets="Tm")
+            train_dataset = mlflow.data.from_pandas(
+                meltome_train_df,
+                name="meltome_train",
+                targets="Tm"
+            )
+            test_dataset = mlflow.data.from_pandas(
+                meltome_test_df,
+                name="meltome_test",
+                targets="Tm"
+            )
             mlflow.log_input(train_dataset, context="training")
             mlflow.log_input(test_dataset, context="validation")
 
@@ -222,14 +309,22 @@ class BaselineMLPStrategy:
 
             env_path = os.path.join(self.output_dir, "pip_freeze.txt")
             try:
-                pip_output = subprocess.check_output(["pip", "freeze"], text=True)
+                pip_output = subprocess.check_output(
+                    ["pip", "freeze"],
+                    text=True
+                )
             except Exception:
-                pip_output = subprocess.check_output(["pip3", "freeze"], text=True)
+                pip_output = subprocess.check_output(
+                    ["pip3", "freeze"],
+                    text=True
+                )
             with open(env_path, "w") as f:
                 f.write(pip_output)
             mlflow.log_artifact(env_path, artifact_path="environment")
 
-            pyproject = str(Path(__file__).parent.parent.parent / "pyproject.toml")
+            pyproject = str(
+                Path(__file__).parent.parent.parent / "pyproject.toml"
+            )
             if os.path.exists(pyproject):
                 mlflow.log_artifact(pyproject, artifact_path="environment")
 
@@ -252,15 +347,31 @@ class BaselineMLPStrategy:
         print("=" * 60)
 
         try:
-            meltome_processed_dir = os.path.join(self.data_dir, 'meltome', 'processed')
+            meltome_processed_dir = os.path.join(
+                self.data_dir,
+                'meltome',
+                'processed'
+            )
 
             # Melters-only, no length cap (the project-wide "drop the cap"
             # direction) -- ESM2 truncates at its own natural ceiling (1022
             # residues) rather than a shared artificial one.
-            train_raw_csv = os.path.join(meltome_processed_dir, 'train_meltome.csv')
-            test_raw_csv = os.path.join(meltome_processed_dir, 'test_meltome.csv')
-            train_esm2_csv = os.path.join(meltome_processed_dir, 'dataset_esm2_train.csv')
-            test_esm2_csv = os.path.join(meltome_processed_dir, 'dataset_esm2_test.csv')
+            train_raw_csv = os.path.join(
+                meltome_processed_dir,
+                'train_meltome.csv'
+            )
+            test_raw_csv = os.path.join(
+                meltome_processed_dir,
+                'test_meltome.csv'
+            )
+            train_esm2_csv = os.path.join(
+                meltome_processed_dir,
+                'dataset_esm2_train.csv'
+            )
+            test_esm2_csv = os.path.join(
+                meltome_processed_dir,
+                'dataset_esm2_test.csv'
+            )
 
             os.makedirs(meltome_processed_dir, exist_ok=True)
 
@@ -272,13 +383,22 @@ class BaselineMLPStrategy:
                 (test_raw_csv, test_esm2_csv, 'test'),
             ]
             if train_val:
-                val_raw_csv = os.path.join(meltome_processed_dir, 'val_meltome.csv')
-                val_esm2_csv = os.path.join(meltome_processed_dir, 'dataset_esm2_val.csv')
+                val_raw_csv = os.path.join(
+                    meltome_processed_dir,
+                    'val_meltome.csv'
+                )
+                val_esm2_csv = os.path.join(
+                    meltome_processed_dir,
+                    'dataset_esm2_val.csv'
+                )
                 splits.append((val_raw_csv, val_esm2_csv, 'val'))
 
             for raw_csv, split_csv, split in splits:
                 if not os.path.exists(split_csv):
-                    print(f"[Baseline MLP] Extracting ESM2 embeddings for Meltome '{split}' split...")
+                    print(
+                        f"[Baseline MLP] Extracting ESM2 embeddings for "
+                        f"Meltome '{split}' split..."
+                    )
                     if not self.extract_embeddings(raw_csv, split_csv, split):
                         return False
 
@@ -291,9 +411,15 @@ class BaselineMLPStrategy:
             ##### ADDED SECTION
             bglb_dir = os.path.join(self.data_dir, "tmprot", "embeddings")
 
-            bglb_train_df = self.load_embeddings_df(os.path.join(bglb_dir, "train_embeddings.csv")).dropna()
-            bglb_val_df = self.load_embeddings_df(os.path.join(bglb_dir, "val_embeddings.csv")).dropna()
-            bglb_test_df = self.load_embeddings_df(os.path.join(bglb_dir, "test_embeddings.csv")).dropna()
+            bglb_train_df = self.load_embeddings_df(
+                os.path.join(bglb_dir, "train_embeddings.csv")
+            ).dropna()
+            bglb_val_df = self.load_embeddings_df(
+                os.path.join(bglb_dir, "val_embeddings.csv")
+            ).dropna()
+            bglb_test_df = self.load_embeddings_df(
+                os.path.join(bglb_dir, "test_embeddings.csv")
+            ).dropna()
             #### ADDED SECTION OVER
 
             if train_val:
@@ -301,10 +427,12 @@ class BaselineMLPStrategy:
                 embeddings_val = self.load_embeddings_df(val_esm2_csv).dropna()
                 train = pd.concat([train, val], ignore_index=True)
                 embeddings_train = pd.concat([embeddings_train, embeddings_val], ignore_index=True)
-                print(f"[Baseline MLP] TMPROT_TRAIN_VAL=1: training on train+val ({len(train)} labels)")
+                print(
+                    f"[Baseline MLP] TMPROT_TRAIN_VAL=1: training on train+val "
+                    f"({len(train)} labels)"
+                )
 
-
-            '''
+            """
             meltome_train_df = pd.merge(train, embeddings_train, on="ProteinID")
             meltome_test_df = pd.merge(test, embeddings_test, on="ProteinID")
 
@@ -312,7 +440,7 @@ class BaselineMLPStrategy:
             y_train = meltome_train_df["Tm"]
             X_test = meltome_test_df.drop(columns=["ProteinID", "Tm"])
             y_test = meltome_test_df["Tm"]
-            '''
+            """
 
             #### ADDED SECTION
             # Merge Meltome labels and embeddings
@@ -346,7 +474,7 @@ class BaselineMLPStrategy:
                 [meltome_train_df, bglb_train_df],
                 ignore_index=True,
             )
-            #'''
+            #### ADDED SECTION OVER
 
 
             print(f"Meltome training samples: {len(meltome_train_df)}")
@@ -374,42 +502,65 @@ class BaselineMLPStrategy:
             self.evaluate(mlp, "BglB-test", bglb_test_df)
             #### ADDED SECTION OVER
 
-            # Val is saved only when it was held out; with train+val it is in-sample.
-            self.save_split_predictions(mlp, "test", test_raw_csv, test_esm2_csv)
-            '''
+            # Val is saved only when it was held out; with train+val it is
+            # in-sample.
+            self.save_split_predictions(
+                mlp, "test", test_raw_csv, test_esm2_csv
+            )
+            """
             if not train_val:
                 val_raw = os.path.join(meltome_processed_dir, 'val_meltome.csv')
                 val_esm2 = os.path.join(meltome_processed_dir, 'dataset_esm2_val_meltome.csv')
                 self.save_split_predictions(mlp, "val", val_raw, val_esm2)
-           '''
+            """
 
             #eval_dir = self.config.eval_dir
 
             # Buckets (see src/eval/eval_sets.py): protherm + independent are
             # scored by every strategy on the full set; CAS (long_esm2)
             # is baseline/ESM2-only and keeps its full instance set.
-            '''
+            """
             for name in STRATEGY_SETS["baseline_mlp"]:
                 csv_path = raw_csv_path(eval_dir, name)
-                esm_path = os.path.join(eval_dir, name, 'processed', 'dataset_esm2.csv')
+                esm_path = os.path.join(
+                    eval_dir,
+                    name,
+                    'processed',
+                    'dataset_esm2.csv'
+                )
                 try:
                     if not os.path.exists(esm_path):
-                        print(f"[Baseline MLP] Extracting ESM2 embeddings for {name}...")
+                        print(
+                            f"[Baseline MLP] Extracting ESM2 embeddings for "
+                            f"{name}..."
+                        )
                         if not self.extract_embeddings(csv_path, esm_path):
-                            print(f"[Baseline MLP] ⚠ {name}: embedding extraction failed, skipping.")
+                            print(
+                                f"[Baseline MLP] ⚠ {name}: embedding "
+                                f"extraction failed, skipping."
+                            )
                             continue
-                    labels_df = pd.read_csv(csv_path)[["ProteinID", "Tm", "Length"]]
+
+                    labels_df = pd.read_csv(
+                        csv_path
+                    )[["ProteinID", "Tm", "Length"]]
+
                     embeddings_df = self.load_embeddings_df(esm_path)
                     df_eval = pd.merge(labels_df, embeddings_df, on="ProteinID")
                     self.evaluate(mlp, name, df_eval)
+
                 except FileNotFoundError as e:
                     print(f"[Baseline MLP] ⚠ {name} not found: {e}")
-            '''
 
             if False:
                 combined = get_metrics(self._pooled_pred, self._pooled_true)
-                self.metrics["Combined"] = dict(zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], combined))
-                save_metrics_to_json(self.metrics["Combined"], os.path.join(self.output_dir, "combined.json"))
+                self.metrics["Combined"] = dict(
+                    zip(['RMSE', 'MAE', 'R2', 'PCC', 'SCC'], combined)
+                )
+                save_metrics_to_json(
+                    self.metrics["Combined"],
+                    os.path.join(self.output_dir, "combined.json")
+                )
 
             if False:
                 try:
@@ -422,6 +573,8 @@ class BaselineMLPStrategy:
                     )
                 except Exception as e:
                     print(f"[Baseline MLP] ⚠ MLflow logging failed: {e}")
+
+            """
 
             print("[Baseline MLP] ✓ Strategy completed successfully!")
             return True
