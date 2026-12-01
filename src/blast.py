@@ -34,16 +34,14 @@ def _run_blast(sequence: str, cache_path: Path) -> None:
     )
 
     cache_path.parent.mkdir(parents=True, exist_ok=True) #makes directory 
-    cache_path.write_text(result_handle.read()) #writes string and then closes it
+    cache_path.write_text(result_handle.read()) #pulls the blast results and writes string and then closes it
     result_handle.close()
 
 
 #getting the percent identity for one alignment 
 # hsp is blast object that shows one aligned region between query and database (High scoring Segment Pair)
 #hsp.identities is num positions in alignment holding same amino acid in both sequences
-def _get_identity(hsp, alignment_length: int) -> float:
-    if alignment_length == 0:
-        return 0.0
+def _get_identity(hsp, alignment_length: int) -> float: 
     return hsp.identities / alignment_length
 
 
@@ -51,29 +49,30 @@ def _get_identity(hsp, alignment_length: int) -> float:
 def _parse_blast(cache_path: Path) -> list[str]:
     sequences = []  # grows to at most MAX_HITS
 
-    with open(cache_path) as xml_file: #loading the file 
-        record = NCBIXML.read(xml_file) 
+    xml_file = open(cache_path) #loading the file 
+    record = NCBIXML.read(xml_file) #biopython read method 
+    xml_file.close() #closing file when done 
 
     for alignment in record.alignments:  # up to 250 alignments
-        hsp = alignment.hsps[0]  # best scoring local alignment only
-        identity = _get_identity(hsp, hsp.align_length)
+        hsp = alignment.hsps[0]  # best scoring local alignment only, blast lists best first
+        identity = _get_identity(hsp, hsp.align_length) 
 
         if hsp.expect > E_VALUE_CUTOFF or identity < MIN_IDENTITY: #filter 
             continue
 
         # gaps are an artifact of the pairwise alignment in module 4 
         # realigns everything, so store the plain hit sequence.
-        sequences.append(hsp.sbjct.replace("-", ""))
+        sequences.append(hsp.sbjct.replace("-", "")) 
 
     return sequences
 
 
 #given the reference BglB sequence, returns that sequence plus its BLAST homologs
 # querying NCBI only if not alr have the results cached
-def get_homologs(sequence: str, use_cache: bool = True) -> list[str]: 
+def get_homologs(sequence: str) -> list[str]: 
     cache_path = _get_cache_path(sequence)
 
-    if not (use_cache and cache_path.exists()):
+    if not (cache_path.exists()):
         _run_blast(sequence, cache_path)
 
     homologs = _parse_blast(cache_path) 
@@ -89,7 +88,7 @@ def read_fasta(fasta_path: Path) -> str:
 
 
 if __name__ == "__main__":
-    canonical = read_fasta(DATA_DIR / "bglb_canonical.fasta") #reading reference file 
+    canonical = read_fasta(Path("ref") / "bglb.fasta") #reading reference file 
     print(f"Query length: {len(canonical)} residues") #checking to make sure residues are around 400-500
 
     results = get_homologs(canonical)
