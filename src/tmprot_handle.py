@@ -1,9 +1,11 @@
 from pathlib import Path
 import os
 import sys
+import warnings
 
 import torch
 import pandas as pd
+from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.model_selection import train_test_split
 import joblib
 from transformers import AutoTokenizer, EsmModel
@@ -83,7 +85,9 @@ def tmprot_predict(seq: str) -> float:
     '''
     Predicts Tm given sequence. Import into other files
     '''
-    mlp = joblib.load(model_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", InconsistentVersionWarning)
+        mlp = joblib.load(model_path)
     device = get_device()
     tokenizer, esm_model = load_model(device)
     embedding = extract_embeddings([seq], tokenizer, esm_model, device)[0]

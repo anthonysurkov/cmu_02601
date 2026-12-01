@@ -42,9 +42,6 @@ def mutation_to_seq(mutation_name: str) -> str:
     wt_aa = mutation_name[0]
     mut_aa = mutation_name[-1]
 
-    print(bglb_wt[:mut_idx])
-    print(bglb_wt[mut_idx])
-    print(bglb_wt[mut_idx+1:])
     assert bglb_wt[mut_idx] == wt_aa
 
     return bglb_wt[:mut_idx] + mut_aa + bglb_wt[mut_idx+1:]
