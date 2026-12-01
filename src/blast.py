@@ -52,15 +52,15 @@ def _parse_blast(cache_path: Path) -> list[str]:
         record = NCBIXML.read(xml_file)
 
     for alignment in record.alignments:  # up to 250 alignments
-        hsp = alignment.hsps[0]  # best scoring local alignment only
-        identity = _get_identity(hsp, hsp.align_length)
+        hsp = alignment.hsps[0]  # best scoring local alignment only, blast lists best first
+        identity = _get_identity(hsp, hsp.align_length) 
 
         if hsp.expect > E_VALUE_CUTOFF or identity < MIN_IDENTITY: #filter
             continue
 
         # gaps are an artifact of the pairwise alignment in module 4
         # realigns everything, so store the plain hit sequence.
-        sequences.append(hsp.sbjct.replace("-", ""))
+        sequences.append(hsp.sbjct.replace("-", "")) 
 
     return sequences
 
@@ -71,7 +71,7 @@ def get_homologs(sequence: str, use_cache: bool = True) -> list[str]:
     """
     cache_path = _get_cache_path(sequence)
 
-    if not (use_cache and cache_path.exists()):
+    if not (cache_path.exists()):
         _run_blast(sequence, cache_path)
 
     homologs = _parse_blast(cache_path)
