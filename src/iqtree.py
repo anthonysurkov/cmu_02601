@@ -1,4 +1,3 @@
-
 # (3a) IQ-TREE ModelFinder wrapper
 
 # Input:  list of homologous BglB sequences (strings)
@@ -11,7 +10,9 @@ import os
 
 
 def find_model(sequences, workdir="modelfinder_out"):
-    """Runs ModelFinder on the given sequences and returns the best model name."""
+    """
+    Runs ModelFinder on the given sequences and returns the best model name.
+    """
 
     # make a folder to keep all the IQ-TREE files in
     os.makedirs(workdir, exist_ok=True)
@@ -19,19 +20,19 @@ def find_model(sequences, workdir="modelfinder_out"):
     aln_file = os.path.join(workdir, "aligned.fasta")
     prefix = os.path.join(workdir, "run")
 
-    #  writing the sequences out to a FASTA file
+    # writing the sequences out to a FASTA file with placeholders
     with open(raw_file, "w") as f:
         for i, seq in enumerate(sequences):
             f.write(">seq" + str(i) + "\n")
             f.write(seq.strip().upper() + "\n")
 
-
-    #blast results are different lengths 
-    #need to align, using mafft since modelfinder needs all same length 
+    # blast results are different lengths
+    # need to align, using mafft since modelfinder needs all same length
     with open(aln_file, "w") as out:
         subprocess.run(["mafft", "--auto", raw_file], stdout=out, check=True)
 
-    #  run IQ-TREE in ModelFinder-only mode -m MF means just pick a model, no tree 
+    # run IQ-TREE in ModelFinder-only mode -m MF means just pick a model,
+    # no tree
     subprocess.run([
         "iqtree",
         "-s", aln_file,         # the alignment
@@ -41,15 +42,15 @@ def find_model(sequences, workdir="modelfinder_out"):
         "--redo",                # overwrite old results if we run it again
     ], check=True)
 
-    # 4. read the report file and find the line with the winning model on it.
-    #    The line looks like: "Best-fit model according to BIC: LG+F+I+G4"
+    #  parse report file to find the line with the winning model on it.
+    #  The line looks like: "Best-fit model according to BIC: LG+F+I+G4"
     with open(prefix + ".iqtree") as f:
         for line in f:
             if "Best-fit model according to" in line:
-                model = line.split(":")[1].strip()
+                model = line.split(":")[1].strip() #take text after colon
                 return model
 
-# testing 
+# testing
 if __name__ == "__main__":
     test_seqs = [
         "MKFPKDFMWGTATAAYQIEGA",
@@ -58,6 +59,6 @@ if __name__ == "__main__":
     ]
     print(find_model(test_seqs))
 
-    #type hint 
-    #two lines between classes and imports 
-    #self.directory and paths.py data dir 
+    #type hint
+    #two lines between classes and imports
+    #self.directory and paths.py data dir

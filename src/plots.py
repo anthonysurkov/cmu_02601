@@ -92,8 +92,8 @@ if __name__ == "__main__":
     convert this later if needed)
 
     Run with test data:
-    python src/plotting_modules.py data/plotting_testing/LR.csv 
-    data/plotting_testing/random_forest.csv data/plotting_testing/svr.csv 
+    python src/plotting_modules.py data/plotting_testing/LR.csv
+    data/plotting_testing/random_forest.csv data/plotting_testing/svr.csv
     data/plotting_testing/XGBoost.csv data/plotting_testing/results
     '''
 
@@ -106,8 +106,8 @@ if __name__ == "__main__":
 
     for i in range(number_of_models):
         filename = sys.argv[i+1]
-        file_prefix = filename.split('/')[-1].split('.')[0] # Grab name before extension
-        y_val, y_pred = parse_csv(filename)
+        file_prefix = filename.split('/')[-1].split('.')[0] # Grab name before
+        y_val, y_pred = parse_csv(filename)                 # extension
 
         # Actual vs. predicted scatter plot
         scatter_path = directory + "/" + file_prefix + "_scatter.png"
