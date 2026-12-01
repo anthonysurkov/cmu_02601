@@ -585,5 +585,5 @@ class BaselineMLPStrategy:
             return False
 
 if __name__ == "__main__":
-    strategy = BaselineMLPStrategy("data", "data/tmprot/model_output")
+    strategy = BaselineMLPStrategy("data", "data/model_output")
     strategy.run()
