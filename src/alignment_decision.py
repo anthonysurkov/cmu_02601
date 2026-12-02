@@ -13,14 +13,14 @@ from pathlib import Path
 
 
 # Default theta is variable (we can change later)
-DEFAULT_THETA = 0.7
+DEFAULT_TAU = 0.7
 GAP = "-"
 
 
 def _get_amino_residue(
     protein_strings: list[str],
     string_index: int
-) -> str | None:
+) -> tuple[str | None, float]:
     """
     Searches for the most frequent amino acid at a specific alignment location.
 
@@ -42,15 +42,16 @@ def _get_amino_residue(
             max_count = value
             most_common_residue = key
 
+    agreement = max_count / len(protein_strings)
+
     if most_common_residue == GAP:
-        return None
+        return None, agreement
     else:
-        return most_common_residue
+        return most_common_residue, agreement
 
 def find_conserved_positions(
     protein_strings: list[str],
-    agreements: list[float],
-    theta: float = DEFAULT_THETA
+    tau: float = DEFAULT_TAU
 ) -> dict[int, str]:
     """
     Searching for alignment positions that are strictly above theta.
@@ -62,18 +63,16 @@ def find_conserved_positions(
     common_residues: dict[int, str] = {}
 
     # Checking agreement scores against theta
-    for index, value in enumerate(agreements):
-        if value >= theta:
-           winner_residue = _get_amino_residue(protein_strings, index)
-           if winner_residue is not None:
-               common_residues[index] = winner_residue
-    return common_residues
+    for index in range(len(protein_strings[0])):
+        winner_residue, agreement = _get_amino_residue(protein_strings, index)
+        if winner_residue is not None and agreement > tau:
+            common_residues[index] = winner_residue
+    return common_residues  
 
 if __name__ == "__main__":
     # Quick testing
     # Took first 8 aminos of Ecoli Bglb (first)
     protein_strings = ["MKTKFPKD","MKT-FPKD","MK--FPKD","MKA-FPRD"]
-    agreements = [1.0, 0.9, 0.65, 0.4, 0.85, 0.5, 0.95, 0.8]
 
-    conserved_pos = find_conserved_positions(protein_strings, agreements)
+    conserved_pos = find_conserved_positions(protein_strings)
     print(conserved_pos)
