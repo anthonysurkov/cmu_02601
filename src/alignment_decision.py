@@ -67,7 +67,7 @@ def find_conserved_positions(
         winner_residue, agreement = _get_amino_residue(protein_strings, index)
         if winner_residue is not None and agreement > tau:
             common_residues[index] = winner_residue
-    return common_residues  
+    return common_residues
 
 if __name__ == "__main__":
     # Quick testing
