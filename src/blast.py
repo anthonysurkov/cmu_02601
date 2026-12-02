@@ -7,20 +7,12 @@ from .paths import DATA_DIR, CACHE_DIR
 from .utils import read_fasta
 
 
-<<<<<<< HEAD
-BLAST_PROGRAM = "blastp" #  protein against protein
-BLAST_DATABASE = "swissprot"  # chosen dataset which is one half of uniprot
-MAX_HITS = 250  # blast query over database for BgIB homologs retreives 250 hits
-E_VALUE_CUTOFF = 1e-10  # strict setting to only get the good matches
-MIN_IDENTITY = 0.35 # a hit must match your BglB at 35% of aligned positions
-=======
 BLAST_PROGRAM = "blastp" #protein against protein 
 BLAST_DATABASE = "swissprot"  #chosen dataset which is one half of uniprot 
 MAX_HITS = 250  # blast query over database for BgIB homologs retreives 250 hits 
 E_VALUE_CUTOFF = 1e-10  # strict setting to only get the good matches 
 MIN_IDENTITY = 0.90 # a hit must match your BglB at 90% of aligned positions 
 CACHE_DIR = DATA_DIR / "blast" 
->>>>>>> 7c3ffed (backup helper functions)
 
 
 def _get_cache_path(sequence: str) -> Path:
