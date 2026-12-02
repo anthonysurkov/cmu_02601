@@ -52,12 +52,22 @@ def find_model(sequences, workdir="modelfinder_out"):
 
 # testing
 if __name__ == "__main__":
-    test_seqs = [
-        "MKFPKDFMWGTATAAYQIEGA",
-        "MKFPEDFLWGTATAAYQIEGA",
-        "MRFPKDFMWGAATAAYQVEGA",
-    ]
-    print(find_model(test_seqs))
+    # test_seqs = [
+    #     "MKFPKDFMWGTATAAYQIEGA",
+    #     "MKFPEDFLWGTATAAYQIEGA",
+    #     "MRFPKDFMWGAATAAYQVEGA",
+    # ]
+    # print(find_model(test_seqs))
+
+    from pathlib import Path
+    from Bio import SeqIO
+
+    fasta = Path("ref") / "homologs.fasta"
+    seqs = [str(r.seq) for r in SeqIO.parse(fasta, "fasta")]
+    seqs = [s for s in seqs if 350 <= len(s) <= 600]   # drops the 1928-residue outlier
+
+    print(len(seqs), "sequences")
+    print(find_model(seqs)) 
 
     #type hint
     #two lines between classes and imports
