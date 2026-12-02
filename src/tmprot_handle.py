@@ -14,7 +14,8 @@ import subprocess
 from .tmprot_embeddings import (
     load_model,
     get_device,
-    extract_embeddings
+    extract_embeddings,
+    main
 )
 from .paths import REF_DIR, DATA_DIR
 
@@ -54,6 +55,13 @@ def translate_mutations(fp: str, wt: str) -> dict[str, float]:
             if len(seq) != len(wt):
                 continue
         tm_mapping[seq] = float(row["Tm (C)"])
+    return tm_mapping
+
+def create_tm_mapping(fp: str) -> dict[str, float]:
+    df = pd.read_csv(fp)
+    tm_mapping = {}
+    for _, row in df.iterrows():
+        tm_mapping[row["protein_sequence"]] = row["tm"]
     return tm_mapping
 
 def convert_format(mapping: dict[str, float]) -> pd.DataFrame:
@@ -106,8 +114,10 @@ if __name__ == "__main__":
     fasta_path = sys.argv[1]
     csv_path = sys.argv[2]
 
-    seq = read_wt(fasta_path)
-    tms = translate_mutations(csv_path, seq)
+    #seq = read_wt(fasta_path)
+    #tms = translate_mutations(csv_path, seq)
+    tms = create_tm_mapping(csv_path)
     df = convert_format(tms)
     split_data_to_csv(df)
+    main()
     run_baseline_mlp()
