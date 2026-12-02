@@ -111,8 +111,8 @@ if __name__ == "__main__":
     Note: the model path will be defined by this file
     """
     # comment out for testing/if not needed
-    #fasta_path = sys.argv[1]
-    #csv_path = sys.argv[2]
+    fasta_path = sys.argv[1]
+    csv_path = sys.argv[2]
 
     #seq = read_wt(fasta_path)
     #tms = translate_mutations(csv_path, seq)
