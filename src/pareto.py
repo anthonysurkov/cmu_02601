@@ -6,9 +6,9 @@ so aligned[0] is the aligned wildtype.
 """
 
 from pathlib import Path
-import pandas as pd
 
-from .alignment_decision import find_conserved_positions
+import numpy as np
+import pandas as pd
 
 
 def load_variants(csv_path: Path) -> tuple[pd.DataFrame, float]:
@@ -25,36 +25,76 @@ def load_variants(csv_path: Path) -> tuple[pd.DataFrame, float]:
     mut["dtm"] = mut["tm"] - wt["tm"]
     return mut, float(wt["kcat_km"])
 
-def _conserved_residues(tau, aligned, agreements) -> set[int]:
+def _conserved_residues(
+    tau: float,
+    aligned: list[str],
+    agreements: list[float]
+) -> set[int]:
     """Conserved alignment columns, converted to WT residue numbers."""
-    conserved = find_conserved_positions(aligned, agreements, tau)
     residues, number = set(), 0
-    for column, char in enumerate(aligned[0]):
+    for char, agreement in zip(aligned[0], agreements, strict=True):
         if char != "-":
             number += 1
-            if column in conserved:
+            if agreement > tau:
                 residues.add(number)
     return residues
 
-def delta_act(df, tau, aligned, agreements, x_wt) -> float:
-    """Mean activity gain of S_T,A minus that of S_T."""
-    s_t = df[df["dtm"] > 0]
-    s_ta = (
-        s_t[
-            ~s_t["position"]
-            .isin(_conserved_residues(tau, aligned, agreements))
-        ]
-    )
-    if len(s_t) == 0 or len(s_ta) == 0:
-        return float("nan")
-    return (s_ta["kcat_km"] - x_wt).mean() - (s_t["kcat_km"] - x_wt).mean()
+def delta_act(
+    df: pd.DataFrame,
+    conserved_positions: set[int],
+    *,
+    epsilon: float = 0.0
+) -> float:
+    """Activity enrichment among retained thermostability enhancers."""
+    s_t = df.loc[df["dtm"] > epsilon].dropna(subset=["kcat_km"])
+    s_selected_t = s_t.loc[
+        ~s_t["position"].isin(conserved_positions)
+    ]
 
-def y_stat(df, tau, aligned, agreements) -> float:
-    """Fraction of thermostabilizing variants surviving the filter."""
-    s_t = df[df["dtm"] > 0]
-    if len(s_t) == 0:
+    if s_t.empty or s_selected_t.empty:
         return float("nan")
+
     return (
-        ~s_t["position"]
-        .isin(_conserved_residues(tau, aligned, agreements))
-    ).mean()
+        s_selected_t["kcat_km"].mean()
+        - s_t["kcat_km"].mean()
+    )
+
+def y_stat(
+    theoretical_mutants: list[str],
+    conserved_positions: set[int]
+) -> float:
+    """Fraction of predicted thermostability enhancers retained."""
+    if not theoretical_mutants:
+        return float("nan")
+
+    return sum(
+        int(mut[1:-1]) not in conserved_positions
+        for mut in theoretical_mutants
+    ) / len(theoretical_mutants)
+
+def scan_tau(
+    df: pd.DataFrame,
+    theoretical_mutants: list[str],
+    aligned: list[str],
+    agreements: list[float],
+    *,
+    num_taus: int = 100,
+    epsilon: float = 0.0
+) -> dict[float, tuple[float, float]]:
+    """Evaluate activity enrichment and retention across tau in [0, 1]."""
+    if num_taus < 2:
+        raise ValueError("num_taus must be at least 2")
+
+    results = {}
+
+    for tau in np.linspace(0, 1, num=num_taus):
+        conserved_positions = _conserved_residues(
+            tau, aligned, agreements
+        )
+
+        d = delta_act(df, conserved_positions, epsilon=epsilon)
+        y = y_stat(theoretical_mutants, conserved_positions)
+
+        results[float(tau)] = (d, y)
+
+    return results

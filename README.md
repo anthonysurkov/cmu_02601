@@ -23,8 +23,8 @@ Anthony Surkov, Anushka Shome, Gauri Chasia, Vaishnavi Venuturimilli
 (0a) Visualization (ChatGPT - NONE)
 - Protein rotation gifs with proposed mutations highlighted (most protein sim software can do this)
 
-### Mutation Selection
-(1a) ...if possible, fine-tuning of TemStaPro or similar model on BglB Tm data (Anushka - OK 1.0)
+### Project components
+(1a) fine-tuning of TmProt on BglB Tm data (Anushka - OK 1.0)
 - Inputs: Tm data from Bglb CSV
 - Output: model weights for thermostability estimation + function to evaluate on a given sequence
 
@@ -56,22 +56,29 @@ Anthony Surkov, Anushka Shome, Gauri Chasia, Vaishnavi Venuturimilli
 - Takes: dict[int, str] of all mutation positions and amino acids, dict[int, str] of conserved positions
 - Outputs: dict[int, str] of cross-referenced mutations thought to be viable for both thermostability and ASR
 
-### Machine Learning
-(6) Feature modules (Anthony - OK 1.0)
+(6) Evaluation suite: mean efficiency shift, theoretical restriction of sequence space (Gauri / Anthony - OK 1.0)
+- Takes: pd.DataFrame of BglB data, aligned ancestral sequences, columnar agreements
+- Outputs: dict[float, tuple[float, float]] of tau values and mean efficiency shift, theoretical sequence space restriction statistics
+
+(7) Plotting modules (Anushka / Anthony - OK 1.1)
+- Takes: dict[float, tuple[float, float]] of tau values from (6)
+- Outputs: plots of their distributions (pareto frontiers)
+
+### Archived
+These modules were suspended because of model collapse, owing to insufficiently deep data. They are preserved here for documentation purposes.
+
+Feature modules (Anthony - OK 1.0)
 - Takes: Downloaded CSV from D2D database OR proposed mutations from (5)
 - Outputs: Feature cache of ProtBERT descriptors per protein sequence provided
 
-(7) D2D BglB database truth-modules (Anthony - OK 1.0)
+D2D BglB database truth-modules (Anthony - OK 1.0)
 - Takes: Feature cache from (6)
 - Outputs: normalized torch.utils.data.Dataset objects for model training, canonical train/test splits
 
-(8) Training & eval modules (Vaishnavi - OK 1.0)
+Training & eval modules (Vaishnavi - OK 1.0)
 - Takes: torch.utils.data.Dataset objects
 - Outputs: XGBoost (or other) models (.pt)
 
-(9) Plotting modules (Anushka - OK 1.0)
-- Takes: y_val, y vectors from Downloaded CSV, (8)'s model predictions
-- Outputs: Scatterplots of model performance; model diagnostics
 
 # References
 1. Carlin DA, Hapig-Ward S, Chan BW, Damrau N, Riley M, Caster RW, et al. Thermal stability and kinetic constants for 129 variants of a family 1 glycoside hydrolase reveal that enzyme activity and stability can be separately designed. PLOS ONE. 2017 May 22;12(5). doi:10.1371/journal.pone.0176255.

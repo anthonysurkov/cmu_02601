@@ -1,15 +1,15 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 from .blast import get_homologs
 from .dms import dms_in_silico, dms_best
 from .final_decision import select_viable_mutations
 from .iqtree import find_model
 from .msa import msa_scored
-from .paths import DATA_DIR
-from .training_eval import evaluate_kfold, infer_tm50
-from .truth import BglBRepository
 from .utils import get_bglb_wt
-
+from .pareto import scan_tau
+from .plots import plot_pareto_frontier
+from .paths import DATA_DIR
 
 """
 Scientific purpose:
@@ -27,9 +27,9 @@ computed by ProtBERT.
 """
 
 def main():
-    """(0) Retrieve canonical BglB sequence."""
+    """(0) Retrieve canonical BglB sequence and BglB data."""
     wt_seq = get_bglb_wt()
-
+    df_bglb = pd.read_csv(DATA_DIR / "bglb.csv")
 
     """(1) Perform in-silico deep mutational scanning."""
     all_mutants: pd.DataFrame = dms_in_silico()
@@ -40,60 +40,46 @@ def main():
     print(f"Total mutants scanned: {len(all_mutants)}")
     print(f"Top-percentile mutants: {len(good_mutants)}")
 
-
     """(2) Identify BglB homologs via BLAST."""
     bglb_homologs: list[str] = get_homologs(wt_seq)
     print(f"Number of BglB homologs found: {len(bglb_homologs)}")
 
-
     """(3) Align BglB homologs."""
     aligned_homologs, _ = msa_scored(bglb_homologs)
-
 
     """(4) Identify optimal amino-acid substitution model."""
     asr_model: str = find_model(aligned_homologs)
     print(f"ASR model chosen: {asr_model}")
 
-
     """(5) Perform ancestral sequence reconstruction."""
     ancestors = run_asr(aligned_homologs, asr_model)
 
-
     """(6) Identify evolutionarily conserved residues."""
-    aligned_ancestors, residue_agreement = msa_scored(
+    aligned_ancestors, residue_agreements = msa_scored(
         [wt_seq, *ancestors]
     )
-    conserved_positions = get_conserved_positions(
-        aligned_ancestors,
-        residue_agreement
-    )
 
-
-    """(7) Exclude mutations targeting conserved residues."""
-    candidates = select_viable_mutations(
+    """(7) Evaluate pareto frontier across all values of tau."""
+    asr_scan: dict[float, tuple[float, float]] = scan_tau(
+        df_bglb,
         good_mutants,
-        conserved_positions
+        aligned_ancestors,
+        residue_agreements
     )
-    print(f"Number of viable mutations found: {len(candidates)}")
-
-
-    """(8) Visualize the mutational landscape. (optional)"""
-    # visualization.show_manifold(good_mutants, bad_mutants)
-    # Compare thermostability scores of mutations targeting
-    # conserved vs. nonconserved positions.
-
-
-    """(9) Train downstream ML models on BglB single-variant mutants."""
-    bglb_repo = BglBRepository(DATA_DIR / "bglb.csv")
-
-    xgboost_models, mean_val_rmse, test_rmse = evaluate_kfold(
-        bglb_repo.yield_train_val_folds()
+    msa_scan: dict[float, tuple[float, float]] = scan_tau( # baseline
+        df_bglb,
+        good_mutants,
+        aligned_homologs,
+        residue_agreements
     )
 
+    """(8) Output pareto plots."""
+    asr_ax = plot_pareto_frontier(asr_scan)
+    msa_ax = plot_pareto_frontier(msa_scan)
+    asr_ax.set_title("ASR")
+    msa_ax.set_title("MSA baseline")
 
-    """(10) Predict candidate TM50 values."""
-    candidate_tm50s = infer_tm50(xgboost_models, candidates)
-    print(candidate_tm50s)
+    plt.show()
 
 
 if __name__ == "__main__":

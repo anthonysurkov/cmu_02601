@@ -7,6 +7,7 @@ pandas
 PyYAML
 scikit-learn>=1.6.1
 scipy
+seaborn
 torch
 tqdm
 transformers
