@@ -16,15 +16,18 @@ Requires iqtree2 to be installed in environment:
 
 from pathlib import Path
 import subprocess
-from node import Node
 import sys
 
+from Bio import SeqIO
 
-fasta_path = ""
-output_dir = ""
+from .node import Node
+from .paths import REF_DIR
 
 
-def create_fasta(sequences: list[str]) -> None:
+def create_fasta(
+    sequences: list[str],
+    fasta_path: Path = REF_DIR / "asr.fasta",
+) -> None:
     """
     Takes in the list of extant protein sequences from part 3a
     Writes them into a FASTA file with arbitrary labels (protein_[num])
@@ -35,7 +38,11 @@ def create_fasta(sequences: list[str]) -> None:
             f.write(f">protein_{i}\n")
             f.write(f"{sequences[i]}\n")
 
-def run_iqtree(model: str) -> None:
+def run_iqtree(
+    model: str,
+    fasta_path: Path = REF_DIR / "asr.fasta",
+    output_dir: Path = REF_DIR
+) -> None:
     """
     Takes in the model type from the part 3a
     Output directory iqtree_output is created and iqtree output is stored in
@@ -43,19 +50,20 @@ def run_iqtree(model: str) -> None:
     Note: Will fail if iqtree_output directory already exists, so make sure to
           rm -r if testing multiple times
     """
-    output_dir.mkdir(parents=True, exist_ok=True)
     prefix = output_dir / "bglb_asr"
 
     command = ["iqtree2", "-s", fasta_path, "-st", "AA", "-m", model, "-asr",
-        "-pre", str(prefix)
+        "-pre", str(prefix), "-redo"
     ]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
-def extract_sequences() -> dict[str, str]:
+def extract_sequences(
+    output_dir: Path = REF_DIR
+) -> dict[str, str]:
     """
     Extract sequences for each node of tree from the iqtree state file
     Retuns a dictionary, where the key is the node name and the value is the
-        reconstructed sequence at that node
+       reconstructed sequence at that node
     """
     state_file = output_dir / "bglb_asr.state"
     sequences = {}
@@ -162,22 +170,27 @@ def run_asr(
     homolog_seqs: list[str],
     asr_model: str,
     *,
-    flat: bool = True, # governs whether tree structure is preserved
-    fasta_path: Path = Path("homologous_bglb_sequences.fasta"),
-    output_dir: Path = Path("iqtree_output")
-) -> list[str], list[str]:
-    """
-    Runs ancestral sequence reconstruction. Returns a list of ancestors,
-    not including input homologs.
-    """
-    create_fastq(homolog_seqs)
-    run_iqtree(model_type)
-    seqs: dict[str, str] = extract_sequences()
-    output = build_tree(seqs, homolog_seqs)
-    if flat:
-        return [obj.sequence for obj in output if type(obj) == Node else None]
-    return output
+    flat: bool = True,
+    force: bool = False,
+    fasta_path: Path = REF_DIR / "asr.fasta",
+    output_dir: Path = REF_DIR
+) -> list[str] | list[Node | str]:
+    """Run ASR or retrieve previously reconstructed sequences."""
+    state_file = output_dir / "bglb_asr.state"
+    tree_file = output_dir / "bglb_asr.treefile"
 
+    if force or not (state_file.exists() and tree_file.exists()):
+        create_fasta(homolog_seqs, fasta_path)
+        run_iqtree(asr_model, fasta_path, output_dir)
+    else:
+        print("Using cached ASR results.")
+
+    seqs = extract_sequences(output_dir)
+
+    if flat:
+        return list(seqs.values())
+
+    return build_tree(seqs, homolog_seqs, output_dir)
 
 if __name__ == "__main__":
     """

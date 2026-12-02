@@ -17,7 +17,6 @@ def select_viable_mutations(
     conserved_positions: set[int],
     mode: Literal["difference", "intersection"] = "difference",
 ) -> list[str]:
->>>>>>> 45a7cfa (merged rebased blast, final decision)
     """
     Filters machine learning thermostable predictions against the ASR consensus.
 

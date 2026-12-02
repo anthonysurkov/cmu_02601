@@ -1,15 +1,17 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from Bio import SeqIO
 
 from .blast import get_homologs
 from .dms import dms_in_silico, dms_best
 from .final_decision import select_viable_mutations
 from .iqtree import find_model
-from .msa import msa_scored
+from .msa import msa_scored, calculate_base_agreement
+from .asr import run_asr
 from .utils import get_bglb_wt
-from .pareto import scan_tau
+from .pareto import scan_tau, report_pareto
 from .plots import plot_pareto_frontier
-from .paths import DATA_DIR
+from .paths import DATA_DIR, REF_DIR
 
 """
 Scientific purpose:
@@ -29,7 +31,6 @@ computed by ProtBERT.
 def main():
     """(0) Retrieve canonical BglB sequence and BglB data."""
     wt_seq = get_bglb_wt()
-    df_bglb = pd.read_csv(DATA_DIR / "bglb.csv")
 
     """(1) Perform in-silico deep mutational scanning."""
     all_mutants: pd.DataFrame = dms_in_silico()
@@ -41,44 +42,61 @@ def main():
     print(f"Top-percentile mutants: {len(good_mutants)}")
 
     """(2) Identify BglB homologs via BLAST."""
-    bglb_homologs: list[str] = get_homologs(wt_seq)
-    print(f"Number of BglB homologs found: {len(bglb_homologs)}")
+    #bglb_homologs: list[str] = get_homologs(wt_seq)
+    #print(f"Number of BglB homologs found: {len(bglb_homologs)}")
+    bglb_homologs: list[str] = [
+        str(record.seq)
+        for record in SeqIO.parse(REF_DIR / "homologs.fasta", "fasta")
+    ]
 
     """(3) Align BglB homologs."""
-    aligned_homologs, _ = msa_scored(bglb_homologs)
+    aligned_homologs, homolog_agreements = msa_scored(
+        [wt_seq, *bglb_homologs]
+    )
 
     """(4) Identify optimal amino-acid substitution model."""
-    asr_model: str = find_model(aligned_homologs)
+    #asr_model: str = find_model(aligned_homologs)
+    asr_model = "LG+I+G4"
     print(f"ASR model chosen: {asr_model}")
 
-    """(5) Perform ancestral sequence reconstruction."""
+    """(5) Perform ancestral sequence reconstruction & score residue cons."""
     ancestors = run_asr(aligned_homologs, asr_model)
+    aligned_ancestors = [aligned_homologs[0], *ancestors]
+    assert aligned_homologs[0].replace("-", "") == wt_seq
+    ancestral_agreements = calculate_base_agreement(aligned_ancestors)
 
-    """(6) Identify evolutionarily conserved residues."""
-    aligned_ancestors, residue_agreements = msa_scored(
-        [wt_seq, *ancestors]
-    )
-
-    """(7) Evaluate pareto frontier across all values of tau."""
+    """(6) Evaluate pareto frontier across all values of tau."""
     asr_scan: dict[float, tuple[float, float]] = scan_tau(
-        df_bglb,
-        good_mutants,
+        good_mutants["seq"].tolist(),
         aligned_ancestors,
-        residue_agreements
+        ancestral_agreements
     )
     msa_scan: dict[float, tuple[float, float]] = scan_tau( # baseline
-        df_bglb,
-        good_mutants,
+        good_mutants["seq"].tolist(),
         aligned_homologs,
-        residue_agreements
+        homolog_agreements
     )
+    print("ASR:")
+    report_pareto(asr_scan)
+    print("MSA:")
+    report_pareto(msa_scan)
 
-    """(8) Output pareto plots."""
+    """(7) Output pareto plots."""
     asr_ax = plot_pareto_frontier(asr_scan)
     msa_ax = plot_pareto_frontier(msa_scan)
     asr_ax.set_title("ASR")
     msa_ax.set_title("MSA baseline")
-
+    xlim = (
+        min(asr_ax.get_xlim()[0], msa_ax.get_xlim()[0]),
+        max(asr_ax.get_xlim()[1], msa_ax.get_xlim()[1])
+    )
+    ylim = (
+        min(asr_ax.get_ylim()[0], msa_ax.get_ylim()[0]),
+        max(asr_ax.get_ylim()[1], msa_ax.get_ylim()[1])
+    )
+    for ax in (asr_ax, msa_ax):
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
     plt.show()
 
 

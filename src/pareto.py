@@ -9,12 +9,16 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
+
+from .paths import DATA_DIR, REF_DIR
 
 
 def load_variants(csv_path: Path) -> tuple[pd.DataFrame, float]:
     """Reads bglb.csv into one row per mutant; also returns x_WT."""
     df = pd.read_csv(csv_path).rename(columns={
-        "KM (mM)": "km", "kcat (1/min)": "kcat", "Tm (C)": "tm"})
+        "KM (mM)": "km", "kcat (1/min)": "kcat", "Tm (C)": "tm"
+    })
     df = df.dropna(subset=["km", "kcat", "tm"])
     df = df.groupby("Variant", as_index=False)[["km", "kcat", "tm"]].mean()
     df["kcat_km"] = df["kcat"] / df["km"]
@@ -23,6 +27,12 @@ def load_variants(csv_path: Path) -> tuple[pd.DataFrame, float]:
     mut = df[df["Variant"] != "WT"].copy()
     mut["position"] = mut["Variant"].str[1:-1].astype(int)
     mut["dtm"] = mut["tm"] - wt["tm"]
+
+    # migrate to different fxn later or put under verbose tag
+    s_t = mut.loc[mut["dtm"] > 0]
+    baseline = s_t["kcat_km"].mean()
+    print(f"Baseline activity: {baseline:.4f}")
+
     return mut, float(wt["kcat_km"])
 
 def _conserved_residues(
@@ -64,7 +74,7 @@ def y_stat(
     conserved_positions: set[int]
 ) -> float:
     """Fraction of predicted thermostability enhancers retained."""
-    if not theoretical_mutants:
+    if theoretical_mutants is None or len(theoretical_mutants) == 0:
         return float("nan")
 
     return sum(
@@ -72,12 +82,33 @@ def y_stat(
         for mut in theoretical_mutants
     ) / len(theoretical_mutants)
 
+def report_pareto(
+    scan: dict[float, tuple[float, float]]
+) -> None:
+    points = [
+        (tau, d, r)
+        for tau, (d, r) in scan.items()
+        if np.isfinite(d) and np.isfinite(r)
+    ]
+    frontier = [
+        (tau, d, r)
+        for tau, d, r in points
+        if not any(
+            d2 >= d and r2 >= r and (d2 > d or r2 > r)
+            for _, d2, r2 in points
+        )
+    ]
+
+    print(f"{'Tau':>8} {'Activity shift':>16} {'Retention':>12}")
+    for tau, d, r in sorted(frontier, key=lambda p: p[2], reverse=True):
+        print(f"{tau:8.4f} {d:16.4f} {r:11.2%}")
+
 def scan_tau(
-    df: pd.DataFrame,
     theoretical_mutants: list[str],
     aligned: list[str],
     agreements: list[float],
     *,
+    csv_path: Path = DATA_DIR / "bglb.csv",
     num_taus: int = 100,
     epsilon: float = 0.0
 ) -> dict[float, tuple[float, float]]:
@@ -85,9 +116,11 @@ def scan_tau(
     if num_taus < 2:
         raise ValueError("num_taus must be at least 2")
 
+    df, _ = load_variants(csv_path)
+
     results = {}
 
-    for tau in np.linspace(0, 1, num=num_taus):
+    for tau in tqdm(np.linspace(0, 1, num=num_taus)):
         conserved_positions = _conserved_residues(
             tau, aligned, agreements
         )

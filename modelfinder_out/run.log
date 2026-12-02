@@ -1,25 +1,23 @@
-IQ-TREE version 3.1.4 for MacOS ARM 64-bit built Sep 29 2026
-Developed by Bui Quang Minh, Thomas Wong, Nhan Ly-Trong, Huaiyan Ren
-Contributed by Lam-Tung Nguyen, Dominik Schrempf, Chris Bielow,
-Olga Chernomor, Michael Woodhams, Diep Thi Hoang, Heiko Schmidt
+IQ-TREE multicore version 2.4.0 for MacOS ARM 64-bit built Mar  8 2025
+Developed by Bui Quang Minh, Nguyen Lam Tung, Olga Chernomor, Heiko Schmidt,
+Dominik Schrempf, Michael Woodhams, Ly Trong Nhan, Thomas Wong
 
-Host:    Gauris-MacBook-Pro-3.local (SSE4.2, 16 GB RAM)
+Host:    antons-biowerk.hsd1.pa.comcast.net (SSE4.2, 16 GB RAM)
 Command: iqtree -s modelfinder_out/aligned.fasta -m MF --seqtype AA --prefix modelfinder_out/run --redo
-Seed:    550845 (Using SPRNG - Scalable Parallel Random Number Generator)
-Time:    Tue Dec  1 13:40:58 2026
-Kernel:  SSE2 - 1 threads (10 CPU cores detected)
+Seed:    229880 (Using SPRNG - Scalable Parallel Random Number Generator)
+Time:    Wed Dec  2 07:55:46 2026
+Kernel:  SSE2 - 1 threads (8 CPU cores detected)
 
-HINT: Use -nt option to specify number of threads because your CPU has 10 cores!
+HINT: Use -nt option to specify number of threads because your CPU has 8 cores!
 HINT: -nt AUTO will automatically determine the best number of threads to use.
 
 Reading alignment file modelfinder_out/aligned.fasta ... Fasta format detected
-Reading fasta file: done in 0.000617981 secs using 47.25% CPU
+Reading fasta file: done in 0.000363111 secs using 89.78% CPU
 Alignment most likely contains protein sequences
-Constructing alignment: done in 0.000659943 secs using 74.4% CPU
 Alignment has 42 sequences with 740 columns, 682 distinct patterns
 481 parsimony-informative, 117 singleton sites, 142 constant sites
        Gap/Ambiguity  Composition  p-value
-Analyzing sequences: done in 4.1008e-05 secs using 68.28% CPU
+Analyzing sequences: done in 5.19753e-05 secs using 78.88% CPU
    1  seq0    39.46%    failed      1.93%
    2  seq1    39.46%    failed      3.55%
    3  seq2    39.19%    passed     37.76%
@@ -63,61 +61,25 @@ Analyzing sequences: done in 4.1008e-05 secs using 68.28% CPU
   41  seq40   36.62%    passed     39.65%
   42  seq41   23.51%    passed     18.65%
 ****  TOTAL   32.36%  8 sequences failed composition chi2 test (p-value<5%; df=19)
-Checking for duplicate sequences: done in 8.2016e-05 secs using 84.13% CPU
 
 
-Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.004 seconds
+Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.007 seconds
 Perform fast likelihood tree search using LG+I+G model...
 Estimate model parameters (epsilon = 5.000)
 Perform nearest neighbor interchange...
 Estimate model parameters (epsilon = 1.000)
-1. Initial log-likelihood: -28624.906
-Optimal log-likelihood: -28624.895
+1. Initial log-likelihood: -28619.222
+Optimal log-likelihood: -28619.193
 Proportion of invariable sites: 0.050
-Gamma shape alpha: 1.345
-Parameters optimization took 1 rounds (0.128 sec)
-Time for fast ML tree search: 1.408 seconds
+Gamma shape alpha: 1.364
+Parameters optimization took 1 rounds (0.131 sec)
+Time for fast ML tree search: 1.459 seconds
 
 NOTE: ModelFinder requires 45 MB RAM!
 ModelFinder will test up to 1232 protein models (sample size: 740 epsilon: 0.100) ...
-Akaike Information Criterion:           LG+I+R5
-Corrected Akaike Information Criterion: LG+I+R5
-Bayesian Information Criterion:         LG+I+G4
-Best-fit model: LG+I+G4 chosen according to BIC
-
-All model information printed to modelfinder_out/run.model.gz
-CPU time for ModelFinder: 227.749 seconds (0h:3m:47s)
-Wall-clock time for ModelFinder: 229.087 seconds (0h:3m:49s)
-
-NOTE: 18 MB RAM (0 GB) is required!
-Estimate model parameters (epsilon = 0.010)
-Thoroughly optimizing +I+G parameters from 10 start values...
-Init pinv, alpha: 0.000, 1.379 / Estimate: 0.050, 1.344 / LogL: -28624.897
-Init pinv, alpha: 0.021, 1.379 / Estimate: 0.050, 1.346 / LogL: -28624.896
-Init pinv, alpha: 0.043, 1.379 / Estimate: 0.050, 1.346 / LogL: -28624.897
-Init pinv, alpha: 0.064, 1.379 / Estimate: 0.051, 1.348 / LogL: -28624.899
-Init pinv, alpha: 0.085, 1.379 / Estimate: 0.051, 1.346 / LogL: -28624.897
-Init pinv, alpha: 0.107, 1.379 / Estimate: 0.051, 1.346 / LogL: -28624.897
-Init pinv, alpha: 0.128, 1.379 / Estimate: 0.051, 1.346 / LogL: -28624.896
-Init pinv, alpha: 0.149, 1.379 / Estimate: 0.051, 1.346 / LogL: -28624.897
-Init pinv, alpha: 0.171, 1.379 / Estimate: 0.051, 1.346 / LogL: -28624.897
-Init pinv, alpha: 0.192, 1.379 / Estimate: 0.051, 1.345 / LogL: -28624.898
-Optimal pinv,alpha: 0.050, 1.346 / LogL: -28624.896
-
-Parameters optimization took 8.174 sec
-Wrote distance file to... 
-BEST SCORE FOUND : -28624.896
-Total tree length: 24.348
-
-Total number of iterations: 0
-CPU time used for tree search: 0.000 sec (0h:0m:0s)
-Wall-clock time used for tree search: 0.000 sec (0h:0m:0s)
-Total CPU time used: 235.759 sec (0h:3m:55s)
-Total wall-clock time used: 237.267 sec (0h:3m:57s)
-
-Analysis results written to: 
-  IQ-TREE report:                modelfinder_out/run.iqtree
-  Tree used for ModelFinder:     modelfinder_out/run.treefile
-  Screen log file:               modelfinder_out/run.log
-
-Date and Time: Tue Dec  1 13:44:55 2026
+ No. Model         -LnL         df  AIC          AICc         BIC
+  1  LG            29894.992    81  59951.984    59972.172    60325.123
+  2  LG+I          29534.787    82  59233.573    59254.292    59611.319
+  3  LG+G4         28650.272    82  57464.543    57485.262    57842.289
+  4  LG+I+G4       28619.206    83  57404.411    57425.667    57786.763
+  5  LG+R2         28850.423    83  57866.845    57888.101    58249.197
