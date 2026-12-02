@@ -3,6 +3,13 @@
 https://docs.google.com/document/d/1CBZraYHg-huKTE3e-L1dlmMjN-Q35B27imOgkhhG3mA/edit?usp=sharing
 Anthony Surkov, Anushka Shome, Gauri Chasia, Vaishnavi Venuturimilli
 
+All prerequisites are in requirements.txt:
+`python -m venv .venv`
+`source .venv/bin/activate`
+`pip install -r requirements.txt`
+
+Run project from installation directory: `python3 -m src.main`
+
 ## Style Guide:
 - 80 chars/line (put `set colorcolumn=81` in .vimrc). Wrap longer signatures and calls with parentehses.
 - Use `snake_case` for functions, variables, parameters; `PascalCase` for classes; and `UPPER_SNAKED_CASE` for constants.
@@ -19,9 +26,6 @@ Anthony Surkov, Anushka Shome, Gauri Chasia, Vaishnavi Venuturimilli
 ### Basics
 (0) Basic infrastructure (Anthony - OK 1.1)
 - References (e.g. canonical protein reference), caching, path management
-
-(0a) Visualization (ChatGPT - NONE)
-- Protein rotation gifs with proposed mutations highlighted (most protein sim software can do this)
 
 ### Project components
 (1a) fine-tuning of TmProt on BglB Tm data (Anushka - OK 1.0)
