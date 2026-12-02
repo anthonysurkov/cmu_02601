@@ -1,4 +1,5 @@
 import pathlib
+from functools import lru_cache
 
 import pandas as pd
 import torch
@@ -13,6 +14,7 @@ BATCH_SIZE = 2
 MAX_LENGTH = 1022
 
 
+@lru_cache(maxsize=1)
 def load_model(device: torch.device):
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModel.from_pretrained(MODEL_NAME)
@@ -62,8 +64,10 @@ def extract_embeddings(
                 mean_embedding.cpu().tolist()
             )
 
+        """
         print(f"Processed {min(start + BATCH_SIZE, len(sequences))}"
               f"/{len(sequences)} sequences")
+        """
 
     return embeddings
 

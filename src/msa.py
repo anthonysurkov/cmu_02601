@@ -1,5 +1,4 @@
-"""Author: Anthony Surkov
-Date: Nov 25 2026
+"""
 Smith-waterman aligner functions.
 
 Inputs: list[str] of DNA

@@ -1,11 +1,10 @@
-'''
+"""
 Node Class (can be changed if needed):
 
 Attributes:
 - sequence (str)
 - children (list[Node | str])
-'''
-
+"""
 
 from __future__ import annotations
 

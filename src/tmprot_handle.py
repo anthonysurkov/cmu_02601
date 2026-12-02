@@ -1,12 +1,15 @@
 from pathlib import Path
 import os
 import sys
+import warnings
 
 import torch
 import pandas as pd
+from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.model_selection import train_test_split
 import joblib
 from transformers import AutoTokenizer, EsmModel
+import subprocess
 
 from .tmprot_embeddings import (
     load_model,
@@ -19,7 +22,7 @@ from .paths import REF_DIR, DATA_DIR
 fasta_path = REF_DIR / "bglb.fasta"
 csv_path = DATA_DIR / "bglb.csv"
 data_dir = DATA_DIR / "tmprot"
-model_path = DATA_DIR / "tmprot/model_output/mlp.joblib"
+model_path = DATA_DIR / "model_output/mlp.joblib"
 
 
 def read_wt(fp: str) -> str:
@@ -46,12 +49,9 @@ def translate_mutations(fp: str, wt: str) -> dict[str, float]:
             new_aa = var[len(var) - 1]
             index = int(var[1: len(var) - 1]) + 3
             if old_aa != wt[index - 1]:
-                print(var)
-                print(wt[index - 1])
                 continue
             seq = wt[:index - 1] + new_aa + wt[index:]
             if len(seq) != len(wt):
-                print("wrong sizing")
                 continue
         tm_mapping[seq] = float(row["Tm (C)"])
     return tm_mapping
@@ -77,11 +77,17 @@ def split_data_to_csv(df: pd.DataFrame) -> None:
     val_df.to_csv(f"{data_dir}/val.csv", index=False)
     test_df.to_csv(f"{data_dir}/test.csv", index=False)
 
-def predict_tm(seq: str) -> float:
+def run_baseline_mlp() -> None:
+    cmd = ["python", "src/baseline_mlp.py"]
+    subprocess.run(cmd, text=True, check=True)
+
+def tmprot_predict(seq: str) -> float:
     '''
     Predicts Tm given sequence. Import into other files
     '''
-    mlp = joblib.load(model_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", InconsistentVersionWarning)
+        mlp = joblib.load(model_path)
     device = get_device()
     tokenizer, esm_model = load_model(device)
     embedding = extract_embeddings([seq], tokenizer, esm_model, device)[0]
@@ -93,15 +99,15 @@ def predict_tm(seq: str) -> float:
 
 if __name__ == "__main__":
     """
-    Run: python fine-tuning.py <fasta_path> <csv_path> <data_directory>
+    Run: python tmprot_handle.py <fasta_path> <csv_path>
     Note: the model path will be defined by this file
     """
     # comment out for testing/if not needed
     fasta_path = sys.argv[1]
     csv_path = sys.argv[2]
-    data_dir = sys.argv[3]
 
     seq = read_wt(fasta_path)
     tms = translate_mutations(csv_path, seq)
     df = convert_format(tms)
     split_data_to_csv(df)
+    run_baseline_mlp()

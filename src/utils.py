@@ -26,13 +26,13 @@ def generate_uid(strings: pd.Series) -> str:
     name = json.dumps(strings.tolist())
     return str(uuid5(NAMESPACE_URL, name))
 
-def _get_bglb_wt(ref_fasta: Path = REF_DIR / "bglb.fasta") -> str:
+def get_bglb_wt(ref_fasta: Path = REF_DIR / "bglb.fasta") -> str:
     with open(ref_fasta) as f:
         lines = f.readlines()
         return lines[1].strip().upper()
 
 def mutation_to_seq(mutation_name: str) -> str:
-    bglb_wt: str = _get_bglb_wt()
+    bglb_wt: str = get_bglb_wt()
 
     if mutation_name == "WT":
         return bglb_wt
@@ -42,9 +42,6 @@ def mutation_to_seq(mutation_name: str) -> str:
     wt_aa = mutation_name[0]
     mut_aa = mutation_name[-1]
 
-    print(bglb_wt[:mut_idx])
-    print(bglb_wt[mut_idx])
-    print(bglb_wt[mut_idx+1:])
     assert bglb_wt[mut_idx] == wt_aa
 
     return bglb_wt[:mut_idx] + mut_aa + bglb_wt[mut_idx+1:]
