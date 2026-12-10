@@ -1,4 +1,7 @@
 """
+** Taken from TmProt repository **
+Original source: https://github.com/loschmidt/TmProt
+
 Extract ESM2 650M embeddings from CSV and save as dataset_esm2.csv.
 
 This script:
