@@ -1,3 +1,8 @@
+"""
+** Taken from TmProt repository **
+Original source: https://github.com/loschmidt/TmProt
+"""
+
 import os
 from typing import List, Tuple
 import torch
