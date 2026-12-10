@@ -62,10 +62,10 @@ Run project from installation directory: `python3 -m src.main`
 
 (6) Evaluation suite: mean efficiency shift, theoretical restriction of sequence space (Gauri / Anthony - OK 1.0)
 - Takes: pd.DataFrame of BglB data, aligned ancestral sequences, columnar agreements
-- Outputs: dict[float, tuple[float, float]] of tau values and mean efficiency shift, theoretical sequence space restriction statistics
+- Outputs: dict[float, tuple[float, float, int]] mapping each tau to the mean efficiency shift, retained fraction, and retained sequence count
 
 (7) Plotting modules (Anushka / Anthony - OK 1.1)
-- Takes: dict[float, tuple[float, float]] of tau values from (6)
+- Takes: scan results from (6)
 - Outputs: plots of their distributions (pareto frontiers)
 
 ### Archived

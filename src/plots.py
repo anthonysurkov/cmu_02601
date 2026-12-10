@@ -12,7 +12,7 @@ from matplotlib.ticker import PercentFormatter
 
 
 def plot_pareto_frontier(
-    scan: dict[float, tuple[float, float]],
+    scan: dict[float, tuple[float, float, int]],
     *,
     ax: Axes | None = None,
 ) -> Axes:
@@ -23,7 +23,7 @@ def plot_pareto_frontier(
     """
     points = [
         (shift, retained, tau)
-        for tau, (shift, retained) in scan.items()
+        for tau, (shift, retained, _) in scan.items()
         if isfinite(tau) and isfinite(shift) and isfinite(retained)
     ]
 

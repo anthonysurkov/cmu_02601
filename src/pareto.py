@@ -70,49 +70,62 @@ def delta_act(
     )
 
 def y_stat(
-    theoretical_mutants: list[str],
+    theoretical_mutants: list[str] | None,
     conserved_positions: set[int]
 ) -> float:
     """Fraction of predicted thermostability enhancers retained."""
-    if theoretical_mutants is None or len(theoretical_mutants) == 0:
-        return float("nan")
+    retention, _ = _retention_stats(theoretical_mutants, conserved_positions)
+    return retention
 
-    return sum(
+def _retention_stats(
+    theoretical_mutants: list[str] | None,
+    conserved_positions: set[int]
+) -> tuple[float, int]:
+    """Fraction and count of predicted thermostability enhancers retained."""
+    if theoretical_mutants is None or len(theoretical_mutants) == 0:
+        return float("nan"), 0
+
+    retained_count = sum(
         int(mut[1:-1]) not in conserved_positions
         for mut in theoretical_mutants
-    ) / len(theoretical_mutants)
+    )
+    return retained_count / len(theoretical_mutants), retained_count
 
 def report_pareto(
-    scan: dict[float, tuple[float, float]]
+    scan: dict[float, tuple[float, float, int]]
 ) -> None:
     points = [
-        (tau, d, r)
-        for tau, (d, r) in scan.items()
+        (tau, d, r, retained_count)
+        for tau, (d, r, retained_count) in scan.items()
         if np.isfinite(d) and np.isfinite(r)
     ]
     frontier = [
-        (tau, d, r)
-        for tau, d, r in points
+        (tau, d, r, retained_count)
+        for tau, d, r, retained_count in points
         if not any(
             d2 >= d and r2 >= r and (d2 > d or r2 > r)
-            for _, d2, r2 in points
+            for _, d2, r2, _ in points
         )
     ]
 
-    print(f"{'Tau':>8} {'Activity shift':>16} {'Retention':>12}")
-    for tau, d, r in sorted(frontier, key=lambda p: p[2], reverse=True):
-        print(f"{tau:8.4f} {d:16.4f} {r:11.2%}")
+    print(
+        f"{'Tau':>8} {'Activity shift':>16} {'Retention':>12} {'Survivors':>9}"
+    )
+    for tau, d, r, retained_count in sorted(
+        frontier, key=lambda p: p[2], reverse=True
+    ):
+        print(f"{tau:8.4f} {d:16.4f} {r:12.2%} {retained_count:9d}")
 
 def scan_tau(
-    theoretical_mutants: list[str],
+    theoretical_mutants: list[str] | None,
     aligned: list[str],
     agreements: list[float],
     *,
     csv_path: Path = DATA_DIR / "bglb.csv",
     num_taus: int = 100,
     epsilon: float = 0.0
-) -> dict[float, tuple[float, float]]:
-    """Evaluate activity enrichment and retention across tau in [0, 1]."""
+) -> dict[float, tuple[float, float, int]]:
+    """Return activity shift, retention fraction, and survivor count by tau."""
     if num_taus < 2:
         raise ValueError("num_taus must be at least 2")
 
@@ -126,8 +139,10 @@ def scan_tau(
         )
 
         d = delta_act(df, conserved_positions, epsilon=epsilon)
-        y = y_stat(theoretical_mutants, conserved_positions)
+        y, retained_count = _retention_stats(
+            theoretical_mutants, conserved_positions
+        )
 
-        results[float(tau)] = (d, y)
+        results[float(tau)] = (d, y, retained_count)
 
     return results
