@@ -1,11 +1,8 @@
-"""
+"""Author: Vaishnavi Venuturimilli
 (5) Final decision algorithm
 
-Takes:
-    - list[str] of thermostable predicted mutations from ML/DMS (Task 1b)
-    - set[int] of strongly conserved positions from ASR (Task 4a)
-Outputs:
-    - list[str] of filtered, viable mutations for experimental screening
+Cross-references ML/DMS thermostability predictions with strongly conserved
+ASR positions to select viable variants. 
 """
 
 
@@ -22,8 +19,16 @@ def select_viable_mutations(
 
     This function cross-references predicted mutations with strongly conserved
     ancestral positions to satisfy viable variant selection.
+
+    Takes:
+    - list[str] of thermostable predicted mutations from ML/DMS (Task 1b)
+    - set[int] of strongly conserved positions from ASR (Task 4a)
+    
+    Outputs:
+    - list[str] of filtered, viable mutations for experimental screening
     """
-    # Initializing final viable mutations dictionary
+    
+    # Initializing final viable mutations list
     viable_mutations: list[str] = []
 
     if mode == "difference":
