@@ -81,7 +81,8 @@ def extract_sequences(
     return sequences
 
 def build_tree(node_dict: dict[str, str],
-    protein_seqs: list[str]
+    protein_seqs: list[str],
+    output_dir: Path = REF_DIR
 ) -> list[Node | str]:
     """
     Takes in the node dictionary made by extract_sequences
@@ -201,10 +202,12 @@ if __name__ == "__main__":
         sys.argv[3] = filename of generated FASTA with homologous sequences
         sys.argv[4] = directory of generated iqtree output
     """
+    '''
     homo_seq = sys.argv[1] # or pass it into a file parsing function
     model_type = sys.argv[2]
     fasta_path = Path(sys.argv[3])
     output_dir = Path(sys.argv[4])
+    '''
 
     # Test placeholders for now, will get rid of later
     homo_seq = [
