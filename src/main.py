@@ -1,3 +1,5 @@
+import argparse
+
 import pandas as pd
 import matplotlib.pyplot as plt
 from Bio import SeqIO
@@ -13,22 +15,17 @@ from .pareto import scan_tau, report_pareto
 from .plots import plot_pareto_frontier
 from .paths import DATA_DIR, REF_DIR
 
-"""
-Scientific purpose:
-An alignment-based algorithm will find conserved regions across the ancestral
-sequences of the target protein, which are estimated from extant homologs by
-ASR.
-The homologs will be identified using the BLAST algorithm with the Biopython
-API wrapper. The amino-acid substitution model used by ASR will be selected
-using IQ-TREE’s ModelFinder.
-Our in-house algorithm will select the best candidate(s) from conserved regions
-that does not propose changing the conserved regions.
-The mutated protein will be evaluated with a machine learning model trained on
-assay activities of single variant mutants of the protein, with features
-computed by ProtBERT.
-"""
 
-def main():
+def main(
+    regenerate_asr_model: bool = False,
+    asr_model: str = "LG+I+G4",
+    use_cached_homologs: bool = True
+) -> None:
+    """
+    Coordinates ASR-restriction pipeline. Please see purpose.pdf for
+    documentation of this pipeline's scientific purpose.
+    """
+
     """(0) Retrieve canonical BglB sequence and BglB data."""
     wt_seq = get_bglb_wt()
 
@@ -41,13 +38,15 @@ def main():
     print(f"Total mutants scanned: {len(all_mutants)}")
     print(f"Top-percentile mutants: {len(good_mutants)}")
 
-    """(2) Identify BglB homologs via BLAST."""
-    #bglb_homologs: list[str] = get_homologs(wt_seq)
-    #print(f"Number of BglB homologs found: {len(bglb_homologs)}")
-    bglb_homologs: list[str] = [
-        str(record.seq)
-        for record in SeqIO.parse(REF_DIR / "homologs.fasta", "fasta")
-    ]
+    """(2) Identify BglB homologs via BLAST (or cache)."""
+    if use_cached_homologs:
+        bglb_homologs: list[str] = [
+            str(record.seq)
+            for record in SeqIO.parse(REF_DIR / "homologs.fasta", "fasta")
+        ]
+    else:
+        bglb_homologs: list[str] = get_homologs(wt_seq)
+    print(f"Number of BglB homologs found: {len(bglb_homologs)}")
 
     """(3) Align BglB homologs."""
     aligned_homologs, homolog_agreements = msa_scored(
@@ -55,8 +54,8 @@ def main():
     )
 
     """(4) Identify optimal amino-acid substitution model."""
-    #asr_model: str = find_model(aligned_homologs)
-    asr_model = "LG+I+G4"
+    if regenerate_asr_model:
+        asr_model: str = find_model(aligned_homologs)
     print(f"ASR model chosen: {asr_model}")
 
     """(5) Perform ancestral sequence reconstruction & score residue cons."""
@@ -101,4 +100,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--regen-asr-model", type=bool, default=False)
+    parser.add_argument("--asr-model", default="LG+I+G4")
+    parser.add_argument("--use-cached-homologs", type=bool, default=True)
+    args = parser.parse_args()
+    main(
+        args.regen_asr_model,
+        args.asr_model,
+        args.use_cached_homologs
+    )
