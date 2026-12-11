@@ -1,6 +1,7 @@
 """
 Tests asr.py
 Run in main repo: pytest tests/test_asr.py -v
+*AI-generated
 """
 
 from pathlib import Path
