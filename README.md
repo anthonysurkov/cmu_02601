@@ -10,8 +10,8 @@ All prerequisites are in requirements.txt:
 
 Run project from installation directory: `python3 -m src.main`
 
-If using your own data, run the following command to fine tune the TmProt model with your data before running the project:
-`python -m src.tmprot_handle <path/to/fasta> <path/to/CSV`
+If using your own data, run the following command to fine tune the TmProt model with your data before running the project: 
+`python -m src.tmprot_handle <path/to/fasta> <path/to/CSV` 
 This code assumes the same format of data as given in ref/bglb.fasta and data/bglb.csv
 
 ## Style Guide:
