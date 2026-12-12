@@ -21,8 +21,6 @@ def get_device() -> torch.device:
     """Returns device type for use with pytorch training protocols."""
     if torch.cuda.is_available():
         return torch.device("cuda")
-    if torch.backends.mps.is_available():
-        return torch.device("mps")
     return torch.device("cpu")
 
 def generate_uid(strings: pd.Series) -> str:

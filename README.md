@@ -8,7 +8,8 @@ named in [env.yml](env.yml).
 
 ```bash
 conda env create -f env.yml
-conda activate blgb
+conda activate bglb
+git lfs pull
 ```
 
 ## Environment setup: Python env
@@ -19,6 +20,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m src.main
+git lfs pull
 ```
 We discourage this method due to the manual installation of MAFFT/IQ-TREE it
 requires.
