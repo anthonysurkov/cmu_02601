@@ -29,7 +29,7 @@ def _run_blast(sequence: str, cache_path: Path) -> None:
         database=BLAST_DATABASE, #swisspeot 
         sequence=sequence, 
         hitlist_size=MAX_HITS, # max number of hits to send back 
-        expect=E_VALUE_CUTOFF, ## NCBI drops anything worse than this before sending 
+        expect=E_VALUE_CUTOFF, # NCBI drops anything worse than this before sending 
     )
     cache_path.parent.mkdir(parents=True, exist_ok=True) #makes directory
     cache_path.write_text(result_handle.read()) #writes string and then closes it
