@@ -1,6 +1,13 @@
 # Suggestion of manual design principles: ASR
 Please refer to purpose.pdf in the main repository for scientific context.
 
+## Environment setup:
+Begin by cloning the repository.
+ssh:
+```bash
+git clone git@github.com:anthonysurkov/cmu_02601.git
+```
+
 ## Environment setup: Conda
 [Install](Install) Conda, then open a terminal in the repository root, where
 `env.yml` and `config.yaml` are located. Create and activate the environment
