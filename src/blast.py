@@ -17,17 +17,18 @@ CACHE_DIR = DATA_DIR / "blast"
 
 def _get_cache_path(sequence: str) -> Path:
     """Creating filename with residues and sequence lengths."""
-    tag = f"{len(sequence)}_{sequence[:10]}"
+    tag = f"{len(sequence)}_{sequence[:10]}" # name the file after the length + first 10 residues
     return CACHE_DIR / f"blast_{tag}.xml"
 
 def _run_blast(sequence: str, cache_path: Path) -> None:
     """Retrieves blast results from NCBI and caches them locally."""
+    # sends the query to NCBI's servers 
     result_handle = NCBIWWW.qblast(
-        program=BLAST_PROGRAM,
-        database=BLAST_DATABASE,
-        sequence=sequence,
-        hitlist_size=MAX_HITS,
-        expect=E_VALUE_CUTOFF,
+        program=BLAST_PROGRAM, 
+        database=BLAST_DATABASE, #swisspeot 
+        sequence=sequence, 
+        hitlist_size=MAX_HITS, # max number of hits to send back 
+        expect=E_VALUE_CUTOFF, ## NCBI drops anything worse than this before sending 
     )
     cache_path.parent.mkdir(parents=True, exist_ok=True) #makes directory
     cache_path.write_text(result_handle.read()) #writes string and then closes it
@@ -73,12 +74,12 @@ def get_homologs(sequence: str, use_cache: bool = True) -> list[str]:
     cache_path = _get_cache_path(sequence)
 
     if not (cache_path.exists()):
-        _run_blast(sequence, cache_path)
+        _run_blast(sequence, cache_path) #remote blast is slow  so only hit NCBI the first time
 
     homologs = _parse_blast(cache_path)
-    print(f"kept {len(homologs)} hits out of {MAX_HITS}.")
+    print(f"kept {len(homologs)} hits out of {MAX_HITS}.") # see how many survived the filters
 
-    return [sequence] + homologs
+    return [sequence] + homologs # query goes first so results[0] is always the reference bglb
 
 if __name__ == "__main__":
     canonical = read_fasta(DATA_DIR / "bglb_canonical.fasta") #reading ref file
