@@ -1,3 +1,8 @@
+"""
+Author: Anthony
+Coordinates ASR-restriction pipeline.
+"""
+
 import argparse
 
 import pandas as pd

@@ -1,4 +1,8 @@
-#Gauri Chasia
+"""
+Author: Gauri
+Coordinates BLAST queries.
+"""
+
 from pathlib import Path
 
 from Bio import SeqIO
@@ -8,12 +12,12 @@ from .paths import DATA_DIR, CACHE_DIR
 from .utils import read_fasta
 
 
-BLAST_PROGRAM = "blastp" #protein against protein 
-BLAST_DATABASE = "swissprot"  #chosen dataset which is one half of uniprot 
-MAX_HITS = 250  # blast query over database for BgIB homologs retreives 250 hits 
-E_VALUE_CUTOFF = 1e-10  # strict setting to only get the good matches 
-MIN_IDENTITY = 0.90 # a hit must match your BglB at 90% of aligned positions 
-CACHE_DIR = DATA_DIR / "blast" 
+BLAST_PROGRAM = "blastp" #protein against protein
+BLAST_DATABASE = "swissprot"  #chosen dataset which is one half of uniprot
+MAX_HITS = 250  # blast query over database for BgIB homologs retreives 250 hits
+E_VALUE_CUTOFF = 1e-10  # strict setting to only get the good matches
+MIN_IDENTITY = 0.90 # a hit must match your BglB at 90% of aligned positions
+CACHE_DIR = DATA_DIR / "blast"
 
 
 def _get_cache_path(sequence: str) -> Path:
@@ -56,14 +60,14 @@ def _parse_blast(cache_path: Path) -> list[str]:
 
     for alignment in record.alignments:  # up to 250 alignments
         hsp = alignment.hsps[0]  # best scoring local alignment only, blast lists best first
-        identity = _get_identity(hsp, hsp.align_length) 
+        identity = _get_identity(hsp, hsp.align_length)
 
         if hsp.expect > E_VALUE_CUTOFF or identity < MIN_IDENTITY: #filter
             continue
 
         # gaps are an artifact of the pairwise alignment in module 4
         # realigns everything, so store the plain hit sequence.
-        sequences.append(hsp.sbjct.replace("-", "")) 
+        sequences.append(hsp.sbjct.replace("-", ""))
 
     return sequences
 

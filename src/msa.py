@@ -1,4 +1,5 @@
 """
+Author: Anthony
 Smith-waterman aligner functions.
 
 Inputs: list[str] of DNA

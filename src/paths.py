@@ -1,3 +1,8 @@
+"""
+Author: Anthony
+Coordinates path management.
+"""
+
 from pathlib import Path
 import yaml
 

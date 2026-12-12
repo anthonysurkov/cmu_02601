@@ -1,5 +1,6 @@
 #Anthony + Gauri
 """
+Authors: Gauri, Anthony
 Pareto analysis of the decision algorithm (tasks 2 and 3).
 
 aligned/agreements are the output of msa_scored([wt_seq, *ancestors]),

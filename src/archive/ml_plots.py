@@ -1,4 +1,5 @@
 """
+Author: LLM-written
 This script creates plots detailing the quality of each of the models tested in
 part 8.
 

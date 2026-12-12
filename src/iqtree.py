@@ -1,11 +1,10 @@
-#Gauri Chasia
+"""
+Gauri
+(3a) IQ-TREE ModelFinder wrapper
 
-# (3a) IQ-TREE ModelFinder wrapper
-
-# Input:  list of homologous BglB sequences (strings)
-# Output: the name of the best amino-acid substitution model, actual model depends on the data"
-
-# had to install iqtree2 and mafft
+Input:  list of homologous BglB sequences (strings)
+Output: the name of the best amino-acid substitution model, e.g. "LG+F+I+G4"
+"""
 
 import subprocess
 import os

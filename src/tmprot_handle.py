@@ -1,4 +1,5 @@
 """
+Author: Anushka
 Handles BglB sequence and melting temperature data for the TmProt workflow.
 Prepares and splits the input dataset, generates embeddings, and trains the
 baseline MLP model. Also provides a function to predict melting temperature

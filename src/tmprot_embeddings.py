@@ -1,4 +1,5 @@
 """
+Author: Anushka + TmProt
 ** Taken from TmProt directory + modified for our data **
 Original Source: https://github.com/loschmidt/TmProt
 """

@@ -2,7 +2,7 @@
 (5) Final decision algorithm
 
 Cross-references ML/DMS thermostability predictions with strongly conserved
-ASR positions to select viable variants. 
+ASR positions to select viable variants.
 """
 
 
@@ -23,11 +23,11 @@ def select_viable_mutations(
     Takes:
     - list[str] of thermostable predicted mutations from ML/DMS (Task 1b)
     - set[int] of strongly conserved positions from ASR (Task 4a)
-    
+
     Outputs:
     - list[str] of filtered, viable mutations for experimental screening
     """
-    
+
     # Initializing final viable mutations list
     viable_mutations: list[str] = []
 
@@ -35,16 +35,16 @@ def select_viable_mutations(
     # Keeps only the proposed mutations that do not hit a conserved position.
     # This is the main pipeline filter—we avoid mutating evolutionarily-
     # conserved residues so we don't break the enzyme's core function.
-    # Set difference between thermostable mutations proposed by ML/DMS and ASR 
+    # Set difference between thermostable mutations proposed by ML/DMS and ASR
         for mutant in thermo_mutations:
             position = int(mutant[1:-1])
             if position not in conserved_positions:
                 viable_mutations.append(mutant)
 
     elif  mode == "intersection":
-        # Optionally 
+        # Optionally
         # Keeps only the proposed mutations that do hit a conserved position.
-        # comparing predicted thermostability scores of mutations at conserved 
+        # comparing predicted thermostability scores of mutations at conserved
         # vs. non-conserved sites
         for mutant in thermo_mutations:
             position = int(mutant[1:-1])
@@ -58,5 +58,18 @@ if __name__ == "__main__":
     test_thermo_mutations = ["M1K", "K2R", "A15V"]
     test_conserved_positions = {1, 5}
 
-    print("Difference:", select_viable_mutations(test_thermo_mutations, test_conserved_positions))
-    print("Intersection:", select_viable_mutations(test_thermo_mutations, test_conserved_positions, mode="intersection"))
+    print(
+        "Difference:",
+        select_viable_mutations(
+            test_thermo_mutations,
+            test_conserved_positions
+        )
+    )
+    print(
+        "Intersection:",
+        select_viable_mutations(
+            test_thermo_mutations,
+            test_conserved_positions,
+            mode="intersection"
+        )
+    )

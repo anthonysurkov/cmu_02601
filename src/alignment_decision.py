@@ -15,7 +15,7 @@ def find_conserved_positions(
     agreements: list[float],
     tau: float = DEFAULT_TAU
 ) -> set[int]:
-    
+
     """
     Returns the set of alignment indices where agreement is strictly over tau.
 
@@ -40,7 +40,7 @@ def find_conserved_positions(
 
 
 if __name__ == "__main__":
-    # Testing 
+    # Testing
     agreements = [1.0, 0.9, 0.65, 0.4, 0.85, 0.5, 0.95, 0.8]
     print(find_conserved_positions(agreements))
 

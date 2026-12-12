@@ -1,10 +1,11 @@
 '''
+Author: Anushka
 ASR (part 3b)
-Inputs (assumed, will change if needed):
+Inputs:
   - list[str] containing only the sequences, no labels
   - str with model type (eg. "LG")
 
-Outputs (will change depending on next step):
+Outputs:
   - Returns a list of mixed types: type Node for internal nodes + root, and
       type str for extant proteins
   - Folder with iqtree output, labeled "iqtree_output"
