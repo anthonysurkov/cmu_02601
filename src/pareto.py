@@ -1,3 +1,4 @@
+#Anthony + Gauri
 """
 Pareto analysis of the decision algorithm (tasks 2 and 3).
 
